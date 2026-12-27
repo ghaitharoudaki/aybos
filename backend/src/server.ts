@@ -4,8 +4,6 @@ import { createDatabase } from './database/database.js'
 
 const settings = readSettings()
 const database = createDatabase(settings.DATABASE_URL, settings.STORE_TIME_ZONE)
-// A connection that breaks while nobody uses it must not take the server down.
-database.on('error', (error) => console.error('Lost a database connection:', error.message))
 
 const app = createApp({ database, jwtSecret: settings.JWT_SECRET })
 const server = app.listen(settings.PORT, () => {

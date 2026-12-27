@@ -9,12 +9,15 @@ export type Database = pg.Pool
 export type Queryable = Pick<pg.ClientBase, 'query'>
 
 export function createDatabase(connectionString: string, timeZone: string): Database {
-  return new pg.Pool({
+  const database = new pg.Pool({
     connectionString,
     // The tables store the store's local time, so every connection has to use its time zone.
     options: `-c TimeZone=${timeZone}`,
     types: { getTypeParser },
   })
+  // A connection that breaks while nobody uses it must not take the server down.
+  database.on('error', (error) => console.error('Lost a database connection:', error.message))
+  return database
 }
 
 /**
