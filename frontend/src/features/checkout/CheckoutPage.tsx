@@ -101,10 +101,17 @@ export function CheckoutPage() {
     else setProblem(`${matches.length} products match "${text}". Choose one from the list.`)
   }
 
+  /** After a pause inside a scan, `code` is only its last part. The field still has all digits. */
+  function completeScan(code: string): string {
+    const fieldText = scanInput.current!.value.trim()
+    const isKnownBarcode = productsOnSale.some((product) => product.barcode === fieldText)
+    return isKnownBarcode && fieldText.endsWith(code) ? fieldText : code
+  }
+
   useBarcodeScanner((code) => {
     if (isPaying) return // the payment dialog handles this itself
     setReceipt(null)
-    addByText(code)
+    addByText(completeScan(code))
   })
 
   function submitSearch(event: FormEvent) {
