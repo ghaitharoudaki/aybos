@@ -1,4 +1,5 @@
-// These rules are the contract in docs/api-contract.md, run against the mock.
+// Keeps the fake server honest: it has to follow docs/api-contract.md like the real one, which is
+// tested in backend/tests.
 import { ApiError, api } from '@/api/client'
 import type { Role } from '@/api/types'
 import { startSession } from '@/app/session'

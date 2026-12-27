@@ -1,10 +1,10 @@
-// Shared by all mock routes: who is asking, may they do this, and how errors are answered.
+// Shared by all routes: who is asking, may they do this, and how errors are answered.
 // It stands in for the backend's JWT check and RoleGuardMiddleware.
 
 import { delay, http, HttpResponse } from 'msw'
 import { config } from '@/config'
 import { can, type Action } from '@/domain/permissions'
-import { db, saveDb } from './db'
+import { db } from './db'
 import type { StoredUser } from './seed'
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete'
@@ -55,7 +55,6 @@ export function route<Body = undefined>(
         query: new URL(request.url).searchParams,
         headers: request.headers,
       })
-      saveDb()
       return HttpResponse.json(result as object)
     } catch (error) {
       return answerRefusal(error)
@@ -69,7 +68,7 @@ export function answerRefusal(error: unknown) {
   return HttpResponse.json({ code, message, details }, { status })
 }
 
-/** The mock token is only the user's id. The real one is a signed JWT. */
+/** The token here is only the user's id. The real one is a signed JWT. */
 export function createToken(user: StoredUser): string {
   return `demo.${user.id}`
 }

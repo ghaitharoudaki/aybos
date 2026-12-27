@@ -1,12 +1,11 @@
 import { api } from '@/api/client'
 import { sessionExpired, startSession } from '@/app/session'
-import { config, IS_DEMO } from '@/config'
+import { config } from '@/config'
 import { Barcode } from '@/ui/Barcode'
 import { Button } from '@/ui/Button'
 import { TextField } from '@/ui/fields'
 import { Notice } from '@/ui/Notice'
 import { useForm } from '@/ui/useForm'
-import { DemoAccounts } from './DemoAccounts'
 
 /** UC-01. The top of the form is a shelf price tag, the sign AYBOS is recognised by. */
 export function LoginPage() {
@@ -60,7 +59,6 @@ export function LoginPage() {
             Sign in
           </Button>
         </form>
-        {IS_DEMO && <DemoAccounts />}
       </div>
     </main>
   )

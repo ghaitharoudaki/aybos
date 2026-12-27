@@ -40,7 +40,7 @@ All colours and fonts are defined in `frontend/tailwind.config.js`.
 
 | Topic | Decision | Why |
 |---|---|---|
-| Working without a backend | A mock server behind the real API addresses | Screens stay as they are when the backend arrives. Fixed sample data would have been thrown away. |
+| Data | Everything comes from the API | The app holds no data of its own. Only the tests use a fake server. |
 | Session | Kept in `sessionStorage` | Closing the tab at a shared till signs the user out |
 | Below-cost price | Only a manager, with a tick box | The server can check the role. A shared override PIN cannot be traced to a person. |
 | Tax rate of a product | Changed only by a manager | Like the price, it decides what customers pay |
@@ -57,4 +57,5 @@ no findings from the automated accessibility check (axe, WCAG 2.2 A and AA). An 
 everything, so this is not a claim of full compliance.
 
 **Still open:** NFR-04 (five items in under 20 seconds) works with keyboard and scanner alone, but has to be timed with
-a real cashier. NFR-01 (150 ms lookup) can only be measured with the real backend.
+a real cashier. NFR-01 (150 ms lookup) held in a first measurement on a development computer: with 50 lookups at once, 95%
+took less than 40 ms. It has to be repeated on the store's own hardware.

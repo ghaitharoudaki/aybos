@@ -55,5 +55,7 @@ The project follows Agile Scrum with Extreme Programming practices and the **Git
 
 ## Getting started
 
-The frontend runs on its own with demo data, see [`frontend/README.md`](frontend/README.md). Backend setup will be
-added once its stack is finalized. The two meet in [`docs/api-contract.md`](docs/api-contract.md).
+1. Set up the database and start the API: [`backend/README.md`](backend/README.md)
+2. Start the web client: [`frontend/README.md`](frontend/README.md)
+
+The two meet in [`docs/api-contract.md`](docs/api-contract.md).

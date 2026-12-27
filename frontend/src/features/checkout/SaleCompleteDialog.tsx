@@ -35,7 +35,16 @@ export function SaleCompleteDialog(props: { receipt: Receipt; onClose: () => voi
       ) : (
         <p className="mb-5 text-lg">Paid by card, no change to give.</p>
       )}
-      <div className="max-h-[45vh] overflow-y-auto border border-rail p-4">{paper}</div>
+      <div
+        role="region"
+        aria-label="Receipt"
+        // A long receipt has to be scrollable with the arrow keys as well.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        className="max-h-[45vh] overflow-y-auto border border-rail p-4"
+      >
+        {paper}
+      </div>
       <DialogActions>
         <Button onClick={print}>Print receipt</Button>
         <Button look="primary" data-first-focus shortcut="Enter" onClick={onClose}>

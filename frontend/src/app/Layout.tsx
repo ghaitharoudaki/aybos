@@ -15,7 +15,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { IS_DEMO } from '@/config'
 import { navFor, ROLE_LABEL } from '@/domain/permissions'
 import { CartProvider } from '@/features/checkout/CartContext'
 import { SignOutButton } from './SignOutButton'
@@ -68,9 +67,8 @@ export function Layout() {
 function SideMenu() {
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col border-e border-rail bg-side px-3 py-4 lg:flex">
-      <div className="mb-5 flex items-center justify-between px-3">
+      <div className="mb-5 px-3">
         <Wordmark />
-        {IS_DEMO && <DemoMark />}
       </div>
       <nav aria-label="Main">
         <MenuLinks />
@@ -90,7 +88,6 @@ function TopBar({ hasMenu }: { hasMenu: boolean }) {
     <header className={`border-b border-rail bg-side px-4 ${hasMenu ? 'lg:hidden' : 'lg:px-8'}`}>
       <div className="flex min-h-14 items-center gap-4">
         <Wordmark />
-        {IS_DEMO && <DemoMark />}
         <div className="ms-auto flex items-center gap-4">
           <div className="text-end max-sm:hidden">
             <WhoIsSignedIn />
@@ -153,15 +150,6 @@ function MenuLinks({ onChoose }: { onChoose?: () => void }) {
 
 function Wordmark() {
   return <span className="text-lg font-bold tracking-tight">AYBOS</span>
-}
-
-/** Demo figures must never be mistaken for the store's real ones. */
-function DemoMark() {
-  return (
-    <span className="whitespace-nowrap rounded border border-rail bg-sheet px-1.5 text-sm">
-      Demo data
-    </span>
-  )
 }
 
 function WhoIsSignedIn() {

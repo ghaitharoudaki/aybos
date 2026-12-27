@@ -1,5 +1,5 @@
-// The mock backend, one file per module. It follows docs/api-contract.md, so switching to the real
-// server is only a change of VITE_API_MODE.
+// A stand-in for the backend, so that the screens can be tested without a server and a database.
+// Only the tests use it. It follows docs/api-contract.md, one file per module.
 
 import { inventoryRoutes } from './routes/inventory'
 import { productRoutes } from './routes/products'
