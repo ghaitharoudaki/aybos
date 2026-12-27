@@ -6,7 +6,8 @@ Owner: Ghaith Samer Aroudaki ([@ghaitharoudaki](https://github.com/ghaitharoudak
 
 ## Start it
 
-You need Node.js 22.12 or newer, and the backend has to run first: see [`backend/README.md`](../backend/README.md).
+You need Node.js 22.12 or newer. The app gets all its data from the API, which is not part of the repository yet. Until
+then the login page opens, but nobody can sign in. The tests work without it.
 
 ```bash
 cd frontend

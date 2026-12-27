@@ -8,7 +8,7 @@ import { ROLE_LABEL } from '@/domain/permissions'
 import { Button } from '@/ui/Button'
 import { Notice } from '@/ui/Notice'
 
-/** The accounts that `npm run db:setup` creates, see backend/database/seed.sql. */
+/** The accounts that a demo database has to contain. */
 const DEMO_USERNAMES = {
   MANAGER: 'manager',
   CASHIER: 'cashier',
