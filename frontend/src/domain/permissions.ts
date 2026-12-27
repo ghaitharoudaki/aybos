@@ -5,15 +5,12 @@ import type { Role } from '@/api/types'
 const ACTIONS = {
   'checkout.use': ['MANAGER', 'CASHIER'],
   'today.view': ['MANAGER', 'INVENTORY', 'PURCHASING'],
-  // The till may look up one scanned product, but not browse the catalogue.
-  'product.lookup': ['MANAGER', 'CASHIER', 'INVENTORY', 'PURCHASING'],
   'product.view': ['MANAGER', 'INVENTORY', 'PURCHASING'],
   'product.edit': ['MANAGER', 'INVENTORY'],
   // Selling price and tax rate: both decide what the customer pays.
   'price.edit': ['MANAGER'],
   'category.edit': ['MANAGER'],
   'stock.view': ['MANAGER', 'INVENTORY'],
-  'stock.adjust': ['MANAGER', 'INVENTORY'],
   'supplier.edit': ['MANAGER', 'PURCHASING'],
   'purchase.view': ['MANAGER', 'INVENTORY', 'PURCHASING'],
   'purchase.create': ['MANAGER', 'PURCHASING'],

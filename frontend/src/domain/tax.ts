@@ -5,7 +5,7 @@
 
 import { sum } from './money'
 
-export interface TaxedLine {
+interface TaxedLine {
   /** Price times quantity, before tax. */
   lineTotal: number
   taxRate: number

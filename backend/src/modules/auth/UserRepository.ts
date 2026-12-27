@@ -11,7 +11,7 @@ export interface User {
   status: AccountStatus
 }
 
-export interface UserWithPassword extends User {
+interface UserWithPassword extends User {
   passwordHash: string
   isLocked: boolean
 }

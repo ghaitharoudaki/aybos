@@ -13,7 +13,7 @@ export interface OrderLine {
   unitCost: string
 }
 
-export interface LineProblems {
+interface LineProblems {
   productId?: string
   qty?: string
   unitCost?: string

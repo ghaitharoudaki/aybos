@@ -2,7 +2,6 @@
 
 import { delay, http, HttpResponse } from 'msw'
 import type { SessionUser, User, UserInput } from '@/api/types'
-import { config } from '@/config'
 import { db, newId } from '../db'
 import { answerRefusal, createToken, notFound, Refusal, route } from '../route'
 import type { StoredUser } from '../seed'
@@ -39,7 +38,7 @@ function refuseIfLastManager(user: StoredUser, changes: Partial<User>) {
 }
 
 export const userRoutes = [
-  http.post(`*${config.apiBase}/auth/login`, async ({ request }) => {
+  http.post('*/api/v1/auth/login', async ({ request }) => {
     await delay()
     try {
       const { username, password } = (await request.json()) as Record<string, string>

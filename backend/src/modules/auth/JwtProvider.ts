@@ -3,7 +3,7 @@
 import jwt from 'jsonwebtoken'
 import type { Role } from './UserRepository.js'
 
-export interface TokenClaims {
+interface TokenClaims {
   userId: number
   username: string
   role: Role

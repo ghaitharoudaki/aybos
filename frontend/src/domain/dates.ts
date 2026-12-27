@@ -24,10 +24,6 @@ export function formatDay(dateText: string): string {
   return dayFormat.format(new Date(`${dateText}T12:00:00`))
 }
 
-export function formatTime(timestamp: string): string {
-  return timeFormat.format(new Date(timestamp))
-}
-
 export function formatDateTime(timestamp: string): string {
   const date = new Date(timestamp)
   return `${dayFormat.format(date)}, ${timeFormat.format(date)}`

@@ -2,7 +2,7 @@
 
 import type { Database } from '../../database/database.js'
 
-export interface DailyReport {
+interface DailyReport {
   date: string
   revenue: number
   cashTotal: number

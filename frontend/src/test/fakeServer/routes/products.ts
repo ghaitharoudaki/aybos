@@ -77,7 +77,7 @@ function refuseTakenCategoryName(name: string, ownId?: string) {
 
 export const productRoutes = [
   // The till looks up one exact code, everyone else asks for the full catalogue.
-  route('get', '/products', 'product.lookup', ({ query, user }) => {
+  route('get', '/products', 'everyone', ({ query, user }) => {
     const code = query.get('code')
     if (code) {
       return db.products.filter(

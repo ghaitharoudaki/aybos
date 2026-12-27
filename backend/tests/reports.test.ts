@@ -16,7 +16,7 @@ test('low-stock alerts come with their level, the most urgent first', async () =
     reorderLevel: 20,
     costPrice: 120,
   })
-  expect(body[3].soldPerDay).toBeGreaterThan(1)
+  expect(body[3].soldPerDay).toBe(3.2)
 })
 
 test('the daily report adds up and matches the receipts', async () => {

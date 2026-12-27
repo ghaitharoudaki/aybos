@@ -18,7 +18,7 @@ export const inventoryRoutes = [
     return db.movements.filter((movement) => movement.productId === id).toReversed()
   }),
 
-  route<AdjustmentInput>('post', '/inventory/adjust', 'stock.adjust', ({ body, user }) => {
+  route<AdjustmentInput>('post', '/inventory/adjust', 'stock.view', ({ body, user }) => {
     const product = findProduct(body.productId)
     if (!body.note.trim()) {
       throw new Refusal(400, 'VALIDATION', 'Write a short note about what happened.', {

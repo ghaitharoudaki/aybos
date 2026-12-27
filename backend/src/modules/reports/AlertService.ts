@@ -2,7 +2,7 @@
 
 import type { Database } from '../../database/database.js'
 
-export interface StockAlert {
+interface StockAlert {
   productId: number
   productName: string
   sku: string

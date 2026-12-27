@@ -1,8 +1,9 @@
 // Module 6: purchase orders and goods receiving (UC-10, UC-11).
 
 import type { PurchaseInput, PurchaseOrder, PurchaseStatus } from '@/api/types'
-import { canMove, orderTotal, overDelivered, statusAfterReceiving } from '@/domain/purchasing'
+import { overDelivered } from '@/domain/purchasing'
 import { db, newId } from '../db'
+import { canMove, orderTotal, statusAfterReceiving } from '../orderRules'
 import { notFound, Refusal, route } from '../route'
 import { changeStock, findProduct } from '../stock'
 

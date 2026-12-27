@@ -3,7 +3,7 @@
 
 import { notFound } from './ApiError.js'
 
-export type IdPrefix = 'R' | 'PO' | 'GRN'
+type IdPrefix = 'R' | 'PO' | 'GRN'
 
 /** What Express hands over for a part of the address, such as :id. */
 type AddressPart = string | string[] | undefined

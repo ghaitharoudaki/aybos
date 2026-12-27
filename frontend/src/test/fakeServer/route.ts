@@ -2,7 +2,6 @@
 // It stands in for the backend's JWT check and RoleGuardMiddleware.
 
 import { delay, http, HttpResponse } from 'msw'
-import { config } from '@/config'
 import { can, type Action } from '@/domain/permissions'
 import { db } from './db'
 import type { StoredUser } from './seed'
@@ -37,14 +36,14 @@ export function notFound(what: string): Refusal {
 export function route<Body = undefined>(
   method: Method,
   path: string,
-  allowed: Action,
+  allowed: Action | 'everyone',
   answer: (request: RequestInfo<Body>) => unknown,
 ) {
-  return http[method](`*${config.apiBase}${path}`, async ({ request, params }) => {
+  return http[method](`*/api/v1${path}`, async ({ request, params }) => {
     await delay()
     try {
       const user = findSignedInUser(request)
-      if (!can(user.role, allowed)) {
+      if (allowed !== 'everyone' && !can(user.role, allowed)) {
         throw new Refusal(403, 'FORBIDDEN', 'Your role does not allow this. Ask a manager.')
       }
       const hasBody = request.headers.get('Content-Type') === 'application/json'

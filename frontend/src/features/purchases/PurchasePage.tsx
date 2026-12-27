@@ -7,7 +7,7 @@ import type { GoodsReceivedNote, PurchaseOrder } from '@/api/types'
 import { useUser } from '@/app/session'
 import { formatDateTime, formatDay } from '@/domain/dates'
 import { can } from '@/domain/permissions'
-import { canReceive } from '@/domain/purchasing'
+import { isOnTheWay } from '@/domain/restock'
 import { Button, buttonClasses } from '@/ui/Button'
 import { Notice } from '@/ui/Notice'
 import { PageHeader } from '@/ui/PageHeader'
@@ -114,7 +114,7 @@ function OrderActions({ order }: { order: PurchaseOrder }) {
         <OrderDecision order={order} />
       )}
       {wasApproved && <Button onClick={print}>Print order</Button>}
-      {canReceive(order.status) && can(role, 'purchase.receive') && (
+      {isOnTheWay(order) && can(role, 'purchase.receive') && (
         <Link to={`/purchases/${order.id}/receive`} className={buttonClasses('primary')}>
           Record delivery
         </Link>

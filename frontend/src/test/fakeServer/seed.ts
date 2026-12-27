@@ -16,8 +16,8 @@ import type {
 import { checkDigit } from '@/domain/barcode'
 import { daysFromToday, toDateText } from '@/domain/dates'
 import { times } from '@/domain/money'
-import { orderTotal } from '@/domain/purchasing'
 import { saleTotals, taxOn } from '@/domain/tax'
+import { orderTotal } from './orderRules'
 
 export const DEMO_PASSWORD = 'demo1234'
 

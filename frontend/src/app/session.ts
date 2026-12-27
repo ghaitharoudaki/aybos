@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import type { SessionUser } from '@/api/types'
 
-export interface Session {
+interface Session {
   token: string
   user: SessionUser
 }
