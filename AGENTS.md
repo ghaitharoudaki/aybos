@@ -1,6 +1,6 @@
 # Working rules for AYBOS
 
-Project scope, technical rules and naming are in `CLAUDE.md`. Read that first.
+Project scope, technical rules and naming are in [`docs/project-context.md`](docs/project-context.md). Read that first.
 
 ## Write code that people can read
 

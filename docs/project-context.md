@@ -1,6 +1,6 @@
-# AYBOS — Project Context for Claude
+# AYBOS — Project Context
 
-Read this before working in this repository, together with the working rules in `AGENTS.md`. It summarizes decisions already made in the project report
+Read this before working in this repository, together with the working rules in [`AGENTS.md`](../AGENTS.md). It summarizes decisions already made in the project report
 (`AYBOS_Report`), so that code and report stay consistent.
 
 ## Project
