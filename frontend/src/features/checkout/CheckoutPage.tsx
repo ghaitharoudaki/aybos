@@ -105,7 +105,7 @@ export function CheckoutPage() {
   function completeScan(code: string): string {
     const fieldText = scanInput.current!.value.trim()
     const isKnownBarcode = productsOnSale.some((product) => product.barcode === fieldText)
-    return isKnownBarcode ? fieldText : code
+    return isKnownBarcode && fieldText.endsWith(code) ? fieldText : code
   }
 
   useBarcodeScanner((code) => {

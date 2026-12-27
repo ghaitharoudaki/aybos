@@ -93,6 +93,16 @@ test('a scanner that pauses inside a barcode still adds the product', async () =
   expect(await screen.findByRole('row', { name: /Whole milk 1 L/ })).toBeInTheDocument()
 })
 
+test('a barcode left in the search field never replaces the one that is scanned', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await user.keyboard(barcodeOf('BAK-001'))
+  await user.keyboard('{F2}') // the cursor is now in the quantity
+  await new Promise((resolve) => setTimeout(resolve, 60))
+  await scan(user, 'HOU-001')
+  expect(screen.queryByRole('row', { name: /Flat bread/ })).not.toBeInTheDocument()
+})
+
 test('plus and minus change the quantity, and minus on the last unit removes the line', async () => {
   const user = await openCheckout()
   await scan(user, 'DAI-001')
