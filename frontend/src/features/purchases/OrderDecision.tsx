@@ -68,7 +68,11 @@ function RejectDialog({ order, onClose }: { order: PurchaseOrder; onClose: () =>
       <form noValidate onSubmit={form.submit} className="space-y-4">
         {form.formError && <Notice tone="error">{form.formError}</Notice>}
         <p>A rejected order is closed for good. To try again, a new order has to be written.</p>
-        <TextAreaField label="Reason" {...form.field('reason')} />
+        <TextAreaField
+          label="Reason"
+          placeholder="e.g. Too many for one week. Order half."
+          {...form.field('reason')}
+        />
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" look="danger" isBusy={form.isSubmitting}>

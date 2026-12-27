@@ -62,7 +62,6 @@ test('the role comes from the database, so a forged or outdated role does not he
 })
 
 test.each([
-  ['CASHIER', '/products'],
   ['CASHIER', '/users'],
   ['CASHIER', '/reports/daily?date=2026-01-01'],
   ['INVENTORY', '/suppliers'],

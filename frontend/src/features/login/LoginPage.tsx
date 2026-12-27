@@ -6,6 +6,7 @@ import { Button } from '@/ui/Button'
 import { TextField } from '@/ui/fields'
 import { Notice } from '@/ui/Notice'
 import { useForm } from '@/ui/useForm'
+import { DemoAccounts } from './DemoAccounts'
 
 /** UC-01. The top of the form is a shelf price tag, the sign AYBOS is recognised by. */
 export function LoginPage() {
@@ -59,6 +60,8 @@ export function LoginPage() {
             Sign in
           </Button>
         </form>
+        {/* DEV is true for "npm run dev" and false in a build for a store. */}
+        {import.meta.env.DEV && <DemoAccounts />}
       </div>
     </main>
   )

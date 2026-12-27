@@ -43,6 +43,13 @@ export class ProductRepository {
     return rows
   }
 
+  async findAllOnSale(): Promise<Product[]> {
+    const { rows } = await this.db.query(
+      `${SELECT_PRODUCT} WHERE products.is_active ORDER BY products.name`,
+    )
+    return rows
+  }
+
   /** What the till asks: exactly this barcode or SKU, and only products on sale. */
   async findOnSaleByCode(code: string): Promise<Product[]> {
     const { rows } = await this.db.query(

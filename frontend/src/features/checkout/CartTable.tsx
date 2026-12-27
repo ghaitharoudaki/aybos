@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { Minus, Plus } from 'lucide-react'
+import { useState, type MouseEvent } from 'react'
 import { lineTotal, type Cart, type CartLine } from '@/domain/cart'
 import { formatMoney, parseUnits } from '@/domain/money'
 
@@ -7,19 +8,19 @@ interface CartTableProps {
   /** The line whose quantity is being typed, if any. */
   editingId: string | null
   onSelect: (productId: string) => void
-  onQtyEntered: (productId: string, qty: number) => void
+  /** A quantity of 0 removes the line. */
+  onQtyChanged: (productId: string, qty: number) => void
   onEditCancelled: () => void
 }
 
 export function CartTable(props: CartTableProps) {
-  const { cart, editingId, onSelect, onQtyEntered, onEditCancelled } = props
+  const { cart, editingId, onSelect, onQtyChanged, onEditCancelled } = props
   return (
     <table className="w-full">
       <thead className="border-b border-rail text-sm text-ink-soft">
         <tr>
           <th className="px-4 py-2 text-start">Product</th>
-          <th className="px-2 py-2 text-end max-sm:hidden">Price</th>
-          <th className="px-2 py-2 text-end">Qty</th>
+          <th className="px-2 py-2 text-center">Qty</th>
           <th className="px-4 py-2 text-end">Total</th>
         </tr>
       </thead>
@@ -29,9 +30,13 @@ export function CartTable(props: CartTableProps) {
           return (
             <tr
               key={line.productId}
+              // In a long sale the line that was just added must not stay hidden below the edge.
+              ref={(row) => {
+                if (isSelected) row?.scrollIntoView({ block: 'nearest' })
+              }}
               aria-current={isSelected || undefined}
               onClick={() => onSelect(line.productId)}
-              className={`border-b border-rail text-lg ${isSelected ? 'bg-berry-wash' : ''}`}
+              className={`border-b border-rail last:border-b-0 ${isSelected ? 'bg-berry-wash' : ''}`}
             >
               <td
                 className={`border-s-4 px-3 py-2 ${isSelected ? 'border-berry' : 'border-transparent'}`}
@@ -39,18 +44,18 @@ export function CartTable(props: CartTableProps) {
                 <button type="button" className="text-start font-semibold">
                   {line.name}
                 </button>
+                <p className="text-sm text-ink-soft">{formatMoney(line.unitPrice)} each</p>
                 <StockWarning line={line} />
               </td>
-              <td className="px-2 text-end max-sm:hidden">{formatMoney(line.unitPrice)}</td>
-              <td className="px-2 text-end">
+              <td className="px-2 text-center">
                 {line.productId === editingId ? (
                   <QtyInput
                     line={line}
-                    onEntered={(qty) => onQtyEntered(line.productId, qty)}
+                    onEntered={(qty) => onQtyChanged(line.productId, qty)}
                     onCancelled={onEditCancelled}
                   />
                 ) : (
-                  line.qty
+                  <QtyButtons line={line} onChange={(qty) => onQtyChanged(line.productId, qty)} />
                 )}
               </td>
               <td className="px-4 text-end font-semibold">{formatMoney(lineTotal(line))}</td>
@@ -59,6 +64,39 @@ export function CartTable(props: CartTableProps) {
         })}
       </tbody>
     </table>
+  )
+}
+
+function QtyButtons({ line, onChange }: { line: CartLine; onChange: (qty: number) => void }) {
+  const buttonClasses =
+    'inline-flex h-9 w-9 items-center justify-center rounded-md border border-rail bg-sheet hover:border-ink-soft'
+
+  function changeTo(qty: number, event: MouseEvent) {
+    // The row would also take this click and select the line, which may just have been removed.
+    event.stopPropagation()
+    onChange(qty)
+  }
+
+  return (
+    <div className="inline-flex items-center gap-1">
+      <button
+        type="button"
+        aria-label={`One less ${line.name}`}
+        className={buttonClasses}
+        onClick={(event) => changeTo(line.qty - 1, event)}
+      >
+        <Minus aria-hidden size={16} />
+      </button>
+      <span className="min-w-8 font-semibold">{line.qty}</span>
+      <button
+        type="button"
+        aria-label={`One more ${line.name}`}
+        className={buttonClasses}
+        onClick={(event) => changeTo(line.qty + 1, event)}
+      >
+        <Plus aria-hidden size={16} />
+      </button>
+    </div>
   )
 }
 

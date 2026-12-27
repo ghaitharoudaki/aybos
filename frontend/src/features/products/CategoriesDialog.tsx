@@ -47,6 +47,7 @@ function CategoryForm({ category }: { category?: Category }) {
         <div className="flex-1">
           <TextField
             label={category ? `Name of ${category.name}` : 'New category'}
+            placeholder="e.g. Frozen food"
             {...form.field('name')}
           />
         </div>

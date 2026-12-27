@@ -10,6 +10,7 @@ import type {
   Product,
   ProductDetailsInput,
   ProductInput,
+  ProductOnSale,
   PurchaseInput,
   PurchaseOrder,
   Receipt,
@@ -108,7 +109,7 @@ export const api = {
   products: () => request<Product[]>('GET', '/products'),
   /** Exact barcode or SKU. Used by the till, so it must be fast. */
   findProduct: async (code: string) =>
-    (await request<Product[]>('GET', '/products', undefined, { code }))[0] ?? null,
+    (await request<ProductOnSale[]>('GET', '/products', undefined, { code }))[0] ?? null,
   createProduct: (input: ProductInput) => request<Product>('POST', '/products', input),
   updateProduct: (
     productId: string,

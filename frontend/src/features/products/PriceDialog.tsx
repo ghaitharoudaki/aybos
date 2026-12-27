@@ -58,6 +58,7 @@ export function PriceDialog({ product, onClose }: { product: Product; onClose: (
           hint={priceHint(product, newPrice)}
           inputMode="decimal"
           data-first-focus
+          placeholder={`e.g. ${product.sellingPrice}`}
           {...form.field('price')}
         />
         {willLoseMoney && (

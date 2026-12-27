@@ -14,8 +14,8 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173> and sign in, for example as `manager` with the password `demo1234`. The other accounts are
-listed in the backend README.
+Open <http://localhost:5173>. The buttons below the login form sign you in with one click as any of the four roles. They
+only appear with `npm run dev`: `npm run build` leaves them out, because a real store must always ask for a password.
 
 The development server passes everything under `/api` on to `http://localhost:3000`. Settings such as the store name are
 optional, see `.env.example`.

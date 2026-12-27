@@ -10,7 +10,7 @@ const barcodeOf = (sku: string) => productBySku(sku).barcode
 
 async function openCheckout() {
   const user = await renderApp('/checkout', 'CASHIER')
-  await screen.findByLabelText('Scan a barcode or type an SKU')
+  await screen.findByRole('button', { name: /^Whole milk 1 L/ })
   return user
 }
 
@@ -42,6 +42,59 @@ test('an unknown barcode is reported and leaves the cart alone', async () => {
   expect(screen.getAllByRole('row')).toHaveLength(2) // the header and the milk
 })
 
+test('the cashier sees the products on sale and adds one with a click', async () => {
+  productBySku('BAK-001').status = 'ARCHIVED'
+  const user = await openCheckout()
+  await user.click(await screen.findByRole('button', { name: /^Whole milk 1 L/ }))
+  await user.click(screen.getByRole('button', { name: /^Whole milk 1 L.*in stock/ }))
+
+  await waitFor(() => expect(within(rowOf('DAI-001')).getByText('240.00')).toBeInTheDocument())
+  expect(screen.queryByText(productBySku('BAK-001').name)).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Scan a barcode or search for a product')).toHaveFocus()
+})
+
+test('a category shows only its own products', async () => {
+  const user = await openCheckout()
+  await user.click(await screen.findByRole('button', { name: 'Dairy' }))
+
+  const list = within(screen.getByRole('region', { name: 'Products' }))
+  const dairyCount = db.products.filter((product) => product.categoryName === 'Dairy').length
+  expect(list.getAllByRole('listitem')).toHaveLength(dairyCount)
+  expect(list.queryByText(productBySku('BAK-001').name)).not.toBeInTheDocument()
+})
+
+test('typing part of a name and pressing Enter adds the only match', async () => {
+  const user = await openCheckout()
+  await user.keyboard('whole mi{Enter}')
+  expect(await screen.findByRole('row', { name: /Whole milk 1 L/ })).toBeInTheDocument()
+})
+
+test('a name that fits several products adds nothing until one is chosen', async () => {
+  const user = await openCheckout()
+  await user.keyboard('DAI{Enter}')
+  expect(await screen.findByText(/products match "DAI"/)).toBeInTheDocument()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+})
+
+test('a barcode that was only half read never adds a guess', async () => {
+  const user = await openCheckout()
+  const halfBarcode = barcodeOf('DAI-001').slice(0, -1)
+  await user.keyboard(`${halfBarcode}{Enter}`)
+  expect(await screen.findByText(/Unrecognized barcode/)).toBeInTheDocument()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+})
+
+test('plus and minus change the quantity, and minus on the last unit removes the line', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await user.click(screen.getByRole('button', { name: 'One more Whole milk 1 L' }))
+  expect(within(rowOf('DAI-001')).getByText('240.00')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'One less Whole milk 1 L' }))
+  await user.click(screen.getByRole('button', { name: 'One less Whole milk 1 L' }))
+  expect(screen.getByText('Ready for the next customer')).toBeInTheDocument()
+})
+
 test('a whole cash sale works with the keyboard alone', async () => {
   const user = await openCheckout()
   await scan(user, 'DAI-001')
@@ -54,7 +107,7 @@ test('a whole cash sale works with the keyboard alone', async () => {
 
   await user.keyboard('{Enter}')
   expect(await screen.findByText('Ready for the next customer')).toBeInTheDocument()
-  expect(screen.getByLabelText('Scan a barcode or type an SKU')).toHaveFocus()
+  expect(screen.getByLabelText('Scan a barcode or search for a product')).toHaveFocus()
   expect(productBySku('DAI-001').currentStock).toBe(63)
 })
 

@@ -45,7 +45,9 @@ All colours and fonts are defined in `frontend/tailwind.config.js`.
 | Below-cost price | Only a manager, with a tick box | The server can check the role. A shared override PIN cannot be traced to a person. |
 | Tax rate of a product | Changed only by a manager | Like the price, it decides what customers pay |
 | Delivery over 10% | Only a manager can record it | Same reason |
+| Demo sign-in | One click per role, only with `npm run dev` | Quick to show, and never part of a real store |
 | Cashier screen | No menu | A cashier has only one page |
+| Finding a product at the till | Scan it, search by name, or choose it from the list | Not every barcode can be read, and nobody should have to know an SKU by heart |
 | Language | English, with layouts that also work right to left | Arabic needs translated texts, not a new layout |
 | Currency | A setting in `.env` | The report does not fix it |
 | Tax | A rate for each product, rounded on every line | Matches the database, so the till and the server agree to the cent |

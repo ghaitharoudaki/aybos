@@ -66,12 +66,18 @@ export function UserDialog({ account, onClose }: UserDialogProps) {
     >
       <form noValidate onSubmit={form.submit} className="space-y-4">
         {form.formError && <Notice tone="error">{form.formError}</Notice>}
-        <TextField label="Full name" data-first-focus {...form.field('fullName')} />
+        <TextField
+          label="Full name"
+          data-first-focus
+          placeholder="e.g. Tala Rahme"
+          {...form.field('fullName')}
+        />
         <TextField
           label="Username"
           autoCapitalize="none"
           readOnly={Boolean(account)}
           hint={account && 'A username cannot be changed, because old records refer to it.'}
+          placeholder="e.g. tala"
           {...form.field('username')}
         />
         <SelectField
@@ -92,6 +98,7 @@ export function UserDialog({ account, onClose }: UserDialogProps) {
           autoComplete="new-password"
           isOptional={Boolean(account)}
           hint={account && 'Fill this in only if the password was forgotten.'}
+          placeholder="8 or more characters, with a letter and a number"
           {...form.field('password')}
         />
         <DialogActions>

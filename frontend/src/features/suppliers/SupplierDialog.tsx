@@ -68,11 +68,35 @@ export function SupplierDialog({ supplier, onClose }: SupplierDialogProps) {
     >
       <form noValidate onSubmit={form.submit} className="space-y-4">
         {form.formError && <Notice tone="error">{form.formError}</Notice>}
-        <TextField label="Company name" data-first-focus {...form.field('name')} />
-        <TextField label="Contact person" {...form.field('contactPerson')} />
-        <TextField label="Phone" type="tel" {...form.field('phone')} />
-        <TextField label="Email" type="email" {...form.field('email')} />
-        <TextField label="Address" isOptional {...form.field('address')} />
+        <TextField
+          label="Company name"
+          data-first-focus
+          placeholder="e.g. Ghouta Dairy Farms"
+          {...form.field('name')}
+        />
+        <TextField
+          label="Contact person"
+          placeholder="e.g. Hala Mansour"
+          {...form.field('contactPerson')}
+        />
+        <TextField
+          label="Phone"
+          type="tel"
+          placeholder="e.g. +963 11 555 0100"
+          {...form.field('phone')}
+        />
+        <TextField
+          label="Email"
+          type="email"
+          placeholder="e.g. orders@company.com"
+          {...form.field('email')}
+        />
+        <TextField
+          label="Address"
+          isOptional
+          placeholder="e.g. Industrial Road 12, Damascus"
+          {...form.field('address')}
+        />
         <SelectField label="Payment terms" {...form.field('paymentTerms')}>
           {Object.entries(PAYMENT_TERMS).map(([code, text]) => (
             <option key={code} value={code}>

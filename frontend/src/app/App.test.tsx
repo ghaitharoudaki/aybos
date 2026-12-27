@@ -13,6 +13,27 @@ test('a cashier signs in, lands on the checkout and has no menu to other pages',
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
 })
 
+test.each([
+  ['Manager', 'Rana Haddad'],
+  ['Cashier', 'Omar Nasser'],
+  ['Inventory clerk', 'Lina Khoury'],
+  ['Purchasing officer', 'Sami Darwish'],
+])('one click signs in the demo account of the role %s', async (role, fullName) => {
+  const user = await renderApp('/')
+  await user.click(await screen.findByRole('button', { name: role }))
+  expect((await screen.findAllByText(fullName))[0]).toBeInTheDocument()
+})
+
+test('a demo sign-in that fails says why and can be tried again', async () => {
+  server.use(http.post('*/api/v1/auth/login', () => HttpResponse.error(), { once: true }))
+  const user = await renderApp('/')
+  await user.click(await screen.findByRole('button', { name: 'Cashier' }))
+  expect(await screen.findByText(/server cannot be reached/)).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Cashier' }))
+  expect(await screen.findByRole('heading', { name: 'Checkout' })).toBeInTheDocument()
+})
+
 test('a purchasing officer only sees the pages of that role', async () => {
   await renderApp('/today', 'PURCHASING')
   const menu = await screen.findByRole('navigation', { name: 'Main' })

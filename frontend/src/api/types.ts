@@ -48,6 +48,9 @@ export interface Product {
   status: 'ACTIVE' | 'ARCHIVED'
 }
 
+/** A product as the till knows it. The server does not tell a cashier what the store paid. */
+export type ProductOnSale = Omit<Product, 'costPrice'>
+
 export interface ProductDetailsInput {
   name: string
   sku: string
