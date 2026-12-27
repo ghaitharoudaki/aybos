@@ -197,30 +197,31 @@ ALTER TABLE sales_items ENABLE TRIGGER trg_record_sale_stock;
 -- 4. SUPPLIERS AND PURCHASE ORDERS
 -- ============================================
 
-INSERT INTO suppliers (name, contact_name, phone, email, payment_terms, status) VALUES
-    ('Ghouta Dairy Farms',    'Hala Mansour', '+963 11 555 0110', 'orders@supplier1.example', 'COD',   'ACTIVE'),
-    ('Barada Foods Trading',  'Karim Aswad',  '+963 11 555 0111', 'orders@supplier2.example', 'NET30', 'ACTIVE'),
-    ('Qasioun Drinks',        'Nour Shami',   '+963 11 555 0112', 'orders@supplier3.example', 'NET15', 'ACTIVE'),
-    ('Clean Home Supplies',   'Fadi Issa',    '+963 11 555 0113', 'orders@supplier4.example', 'NET30', 'ACTIVE');
+INSERT INTO suppliers (name, contact_name, phone, email, address, payment_terms, status) VALUES
+    ('Ghouta Dairy Farms',    'Hala Mansour', '+963 11 555 0110', 'orders@supplier1.example', 'Damascus', 'COD',   'ACTIVE'),
+    ('Barada Foods Trading',  'Karim Aswad',  '+963 11 555 0111', 'orders@supplier2.example', 'Damascus', 'NET30', 'ACTIVE'),
+    ('Qasioun Drinks',        'Nour Shami',   '+963 11 555 0112', 'orders@supplier3.example', 'Damascus', 'NET15', 'ACTIVE'),
+    ('Clean Home Supplies',   'Fadi Issa',    '+963 11 555 0113', 'orders@supplier4.example', 'Damascus', 'NET30', 'ACTIVE');
 
 -- One order in each interesting state. Orders that were decided also name the manager.
 INSERT INTO purchase_orders
-    (supplier_id, status, created_by, approved_by, approved_at, rejection_reason, created_at)
+    (supplier_id, status, expected_date, created_by, approved_by, approved_at, rejection_reason, created_at)
 SELECT
     suppliers.supplier_id,
     demo.status,
+    CURRENT_DATE + demo.arrives_in_days,
     (SELECT user_id FROM users WHERE username = 'purchasing'),
     CASE WHEN demo.is_decided THEN (SELECT user_id FROM users WHERE username = 'manager') END,
     CASE WHEN demo.is_decided THEN CURRENT_DATE - 1 + TIME '10:00' END,
     demo.rejection_reason,
     CURRENT_DATE - 2 + TIME '10:00' + INTERVAL '1 minute' * demo.position
 FROM (VALUES
-    (1, 'Qasioun Drinks',       'ISSUED',   TRUE,  NULL),
-    (2, 'Barada Foods Trading', 'REJECTED', TRUE,  'We still have enough rice for two weeks.'),
-    (3, 'Clean Home Supplies',  'DRAFT',    FALSE, NULL),
-    (4, 'Barada Foods Trading', 'ISSUED',   TRUE,  NULL),
-    (5, 'Ghouta Dairy Farms',   'PENDING',  FALSE, NULL)
-) AS demo (position, supplier, status, is_decided, rejection_reason)
+    (1, 'Qasioun Drinks',       'ISSUED',   2, TRUE,  NULL),
+    (2, 'Barada Foods Trading', 'REJECTED', 2, TRUE,  'We still have enough rice for two weeks.'),
+    (3, 'Clean Home Supplies',  'DRAFT',    5, FALSE, NULL),
+    (4, 'Barada Foods Trading', 'ISSUED',   0, TRUE,  NULL),
+    (5, 'Ghouta Dairy Farms',   'PENDING',  1, FALSE, NULL)
+) AS demo (position, supplier, status, arrives_in_days, is_decided, rejection_reason)
 JOIN suppliers ON suppliers.name = demo.supplier
 ORDER BY demo.position;
 
@@ -240,7 +241,8 @@ JOIN suppliers ON suppliers.name = demo.supplier
 JOIN purchase_orders
     ON purchase_orders.supplier_id = suppliers.supplier_id
     AND purchase_orders.status = demo.status
-JOIN products ON products.sku = demo.sku;
+JOIN products ON products.sku = demo.sku
+ORDER BY purchase_orders.po_id, products.sku;
 
 COMMIT;
 
