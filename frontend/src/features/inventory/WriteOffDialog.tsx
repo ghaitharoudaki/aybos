@@ -60,9 +60,14 @@ export function WriteOffDialog({ product, onClose }: { product: Product; onClose
           label="Units to write off"
           hint={`${onHand} in stock.`}
           inputMode="numeric"
+          placeholder="e.g. 3"
           {...form.field('units')}
         />
-        <TextAreaField label="Note" {...form.field('note')} />
+        <TextAreaField
+          label="Note"
+          placeholder="e.g. Two bottles broke while filling the shelf"
+          {...form.field('note')}
+        />
         {isPossible && (
           <Notice tone="info">
             <p className="font-semibold">

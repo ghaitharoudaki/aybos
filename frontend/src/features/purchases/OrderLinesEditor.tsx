@@ -58,6 +58,7 @@ export function OrderLinesEditor(props: OrderLinesEditorProps) {
               <TextField
                 label={`Quantity ${position}`}
                 inputMode="numeric"
+                placeholder="e.g. 24"
                 value={line.qty}
                 error={problems.qty}
                 onChange={(event) => changeLine(line.key, { qty: event.target.value })}
@@ -65,6 +66,7 @@ export function OrderLinesEditor(props: OrderLinesEditorProps) {
               <TextField
                 label={`Unit cost ${position}`}
                 inputMode="decimal"
+                placeholder="e.g. 98"
                 value={line.unitCost}
                 error={problems.unitCost}
                 onChange={(event) => changeLine(line.key, { unitCost: event.target.value })}

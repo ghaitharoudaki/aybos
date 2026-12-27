@@ -186,6 +186,7 @@ export function CheckoutPage() {
               <TextField
                 ref={scanInput}
                 label="Scan a barcode or search for a product"
+                placeholder="Name, SKU or barcode"
                 autoFocus
                 className="text-xl"
                 onChange={(event) => searchWhileTyping(event.target.value)}

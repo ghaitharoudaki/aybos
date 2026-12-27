@@ -17,7 +17,7 @@ interface FieldInfo {
 }
 
 const INPUT_CLASSES =
-  'w-full min-h-10 rounded-md border border-[#8a867a] bg-sheet px-3 py-1.5 text-ink aria-[invalid=true]:border-2 aria-[invalid=true]:border-out [&[readonly]]:border-rail [&[readonly]]:bg-floor'
+  'w-full min-h-10 rounded-md border border-[#8a867a] bg-sheet px-3 py-1.5 text-ink placeholder:text-[#737067] aria-[invalid=true]:border-2 aria-[invalid=true]:border-out [&[readonly]]:border-rail [&[readonly]]:bg-floor'
 
 function useFieldIds({ hint, error }: FieldInfo) {
   const id = useId()

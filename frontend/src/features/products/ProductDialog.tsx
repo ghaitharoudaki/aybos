@@ -117,7 +117,12 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
       <form noValidate onSubmit={form.submit} className="space-y-4">
         {form.formError && <Notice tone="error">{form.formError}</Notice>}
         <div className="grid items-start gap-4 sm:grid-cols-2">
-          <TextField label="Product name" data-first-focus {...form.field('name')} />
+          <TextField
+            label="Product name"
+            data-first-focus
+            placeholder="e.g. Whole milk 1 L"
+            {...form.field('name')}
+          />
           <SelectField label="Category" {...form.field('categoryId')}>
             <option value="">Choose a category</option>
             {categories.data?.map((category) => (
@@ -130,15 +135,27 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
             label="Barcode"
             hint="Scan it with the reader, or type the digits."
             inputMode="numeric"
+            placeholder="e.g. 6211002004116"
             {...form.field('barcode')}
           />
-          <TextField label="SKU" hint="Your own short code." {...form.field('sku')} />
-          <TextField label="Cost price" inputMode="decimal" {...form.field('costPrice')} />
+          <TextField
+            label="SKU"
+            hint="Your own short code."
+            placeholder="e.g. DAI-001"
+            {...form.field('sku')}
+          />
+          <TextField
+            label="Cost price"
+            inputMode="decimal"
+            placeholder="e.g. 98"
+            {...form.field('costPrice')}
+          />
           <TextField
             label="Selling price"
             inputMode="decimal"
             readOnly={Boolean(product)}
             hint={product && sellingPriceHint(isManager)}
+            placeholder="e.g. 120"
             {...form.field('sellingPrice')}
           />
           <TextField
@@ -150,12 +167,14 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
             }
             inputMode="decimal"
             readOnly={!canSetTaxRate}
+            placeholder="e.g. 5"
             {...form.field('taxRate')}
           />
           <TextField
             label="Reorder level"
             hint="You get an alert when stock falls to this number."
             inputMode="numeric"
+            placeholder="e.g. 30"
             {...form.field('reorderLevel')}
           />
         </div>
