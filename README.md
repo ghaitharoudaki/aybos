@@ -55,4 +55,5 @@ The project follows Agile Scrum with Extreme Programming practices and the **Git
 
 ## Getting started
 
-Setup instructions will be added once the technology stack is finalized (see `frontend/` and `backend/`).
+The frontend runs on its own with demo data, see [`frontend/README.md`](frontend/README.md). Backend setup will be
+added once its stack is finalized. The two meet in [`docs/api-contract.md`](docs/api-contract.md).
