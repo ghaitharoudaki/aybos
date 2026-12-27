@@ -138,3 +138,27 @@ test('the tax rate has to be entered, and 0 is a valid answer', async () => {
   expect(await screen.findByRole('row', { name: /Butter 200 g/ })).toBeInTheDocument()
   expect(db.products.at(-1)).toMatchObject({ name: 'Butter 200 g', taxRate: 0 })
 })
+
+test('a clerk sees the tax rate but cannot change it, and can still save the rest', async () => {
+  const user = await renderApp('/products', 'INVENTORY')
+  await user.click(within(await milkRow()).getByRole('button', { name: /Edit/ }))
+  // A manager changes the rate while the clerk has the form open.
+  milk().taxRate = 8
+
+  expect(screen.getByLabelText('Tax rate in %')).toHaveAttribute('readonly')
+  expect(screen.getByText('Only a manager can change the tax rate.')).toBeInTheDocument()
+  await user.clear(screen.getByLabelText('Reorder level'))
+  await user.type(screen.getByLabelText('Reorder level'), '25')
+  await user.click(screen.getByRole('button', { name: 'Save product' }))
+  await waitFor(() => expect(milk().reorderLevel).toBe(25))
+  expect(milk().taxRate).toBe(8)
+})
+
+test('a manager changes the tax rate on the product form', async () => {
+  const user = await renderApp('/products', 'MANAGER')
+  await user.click(within(await milkRow()).getByRole('button', { name: /Edit/ }))
+  await user.clear(screen.getByLabelText('Tax rate in %'))
+  await user.type(screen.getByLabelText('Tax rate in %'), '7.5')
+  await user.click(screen.getByRole('button', { name: 'Save product' }))
+  await waitFor(() => expect(milk().taxRate).toBe(7.5))
+})

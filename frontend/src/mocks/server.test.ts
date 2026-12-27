@@ -279,3 +279,20 @@ test('a receipt stores the tax of every line', async () => {
   expect(receipt.items.map((item) => item.taxAmount)).toEqual([0, 30])
   expect(receipt.tax).toBe(30)
 })
+
+test('only a manager can change the tax rate of an existing product', async () => {
+  await signInAs('INVENTORY')
+  const milk = await productBySku('DAI-001')
+  expect(await fail(api.updateProduct(milk.id, { taxRate: 0 }))).toMatchObject({
+    status: 403,
+    code: 'FORBIDDEN',
+  })
+  // Everything else on the form is still the clerk's work.
+  expect(await api.updateProduct(milk.id, { reorderLevel: 25 })).toMatchObject({
+    reorderLevel: 25,
+    taxRate: 5,
+  })
+
+  await signInAs('MANAGER')
+  expect((await api.updateProduct(milk.id, { taxRate: 0 })).taxRate).toBe(0)
+})

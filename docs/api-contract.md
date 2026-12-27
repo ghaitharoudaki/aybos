@@ -93,6 +93,8 @@ Idempotency-Key: 5f0c...
 ### Tax
 
 - Every product has its own `taxRate` in percent, for example `5` for 5%, as in `products.tax_rate`.
+- Only a manager can change the tax rate of an existing product, like its price. `PUT /products/{id}` with a different
+  `taxRate` from `INVENTORY` is refused with 403 `FORBIDDEN`. A clerk still enters the rate when registering a product.
 - Prices are before tax. For each line of a sale: `lineTotal = unitPrice × qty`, then
   `taxAmount = lineTotal × taxRate / 100`, rounded to two decimals, half a cent up.
 - `subtotal` is the sum of all `lineTotal`, `tax` the sum of all `taxAmount`, and `total` is both together.
@@ -120,5 +122,3 @@ one `SUM` over `stock_movement_log`. The screens use it for "3 days left".
    `ADJUSTMENT`, with a note.
 4. **Cost prices at the till.** `GET /products?code=` can leave out `costPrice` for cashiers. The till does not use it.
 5. **Meaning of `sales_items.line_total`.** The frontend takes it as the amount before tax. Please confirm.
-6. **Tax rate of existing products.** Clerks and managers can both change it on the product form. If only managers should,
-   the server has to refuse it for `INVENTORY`.
