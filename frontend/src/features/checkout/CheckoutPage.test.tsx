@@ -84,6 +84,15 @@ test('a barcode that was only half read never adds a guess', async () => {
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
 })
 
+test('a scanner that pauses inside a barcode still adds the product', async () => {
+  const user = await openCheckout()
+  const barcode = barcodeOf('DAI-001')
+  await user.keyboard(barcode.slice(0, 5))
+  await new Promise((resolve) => setTimeout(resolve, 60))
+  await user.keyboard(`${barcode.slice(5)}{Enter}`)
+  expect(await screen.findByRole('row', { name: /Whole milk 1 L/ })).toBeInTheDocument()
+})
+
 test('plus and minus change the quantity, and minus on the last unit removes the line', async () => {
   const user = await openCheckout()
   await scan(user, 'DAI-001')
