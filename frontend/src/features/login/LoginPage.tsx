@@ -45,6 +45,7 @@ export function LoginPage() {
           {form.formError && <Notice tone="error">{form.formError}</Notice>}
           <TextField
             label="Username"
+            placeholder="Enter your username"
             autoComplete="username"
             autoCapitalize="none"
             autoFocus
@@ -52,6 +53,7 @@ export function LoginPage() {
           />
           <TextField
             label="Password"
+            placeholder="Enter your password"
             type="password"
             autoComplete="current-password"
             {...form.field('password')}
