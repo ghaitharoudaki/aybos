@@ -9,6 +9,7 @@ const ACTIONS = {
   'product.lookup': ['MANAGER', 'CASHIER', 'INVENTORY', 'PURCHASING'],
   'product.view': ['MANAGER', 'INVENTORY', 'PURCHASING'],
   'product.edit': ['MANAGER', 'INVENTORY'],
+  // Selling price and tax rate: both decide what the customer pays.
   'price.edit': ['MANAGER'],
   'category.edit': ['MANAGER'],
   'stock.view': ['MANAGER', 'INVENTORY'],

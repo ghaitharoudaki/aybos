@@ -43,6 +43,7 @@ All colours and fonts are defined in `frontend/tailwind.config.js`.
 | Working without a backend | A mock server behind the real API addresses | Screens stay as they are when the backend arrives. Fixed sample data would have been thrown away. |
 | Session | Kept in `sessionStorage` | Closing the tab at a shared till signs the user out |
 | Below-cost price | Only a manager, with a tick box | The server can check the role. A shared override PIN cannot be traced to a person. |
+| Tax rate of a product | Changed only by a manager | Like the price, it decides what customers pay |
 | Delivery over 10% | Only a manager can record it | Same reason |
 | Cashier screen | No menu | A cashier has only one page |
 | Language | English, with layouts that also work right to left | Arabic needs translated texts, not a new layout |

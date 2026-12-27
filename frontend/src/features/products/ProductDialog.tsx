@@ -32,7 +32,7 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
   const showToast = useToast()
   const [isLossConfirmed, setIsLossConfirmed] = useState(false)
   const createProduct = useSave(api.createProduct)
-  const updateProduct = useSave((input: ProductDetailsInput) =>
+  const updateProduct = useSave((input: Partial<ProductDetailsInput>) =>
     api.updateProduct(product!.id, input),
   )
 
@@ -77,7 +77,9 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
         reorderLevel: parseUnits(values.reorderLevel)!,
       }
       if (product) {
-        await updateProduct.mutateAsync(details)
+        const { taxRate, ...withoutTaxRate } = details
+        // A clerk's form leaves the tax rate out, so it cannot undo a manager's change.
+        await updateProduct.mutateAsync(isManager ? { ...withoutTaxRate, taxRate } : withoutTaxRate)
       } else {
         await createProduct.mutateAsync({
           ...details,
@@ -100,6 +102,8 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
     })
   })
 
+  // Like the price: anyone who registers a product enters it, only a manager changes it later.
+  const canSetTaxRate = isManager || !product
   const willLoseMoney = isBelowCost(form.values.sellingPrice, form.values.costPrice)
 
   return (
@@ -139,8 +143,13 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
           />
           <TextField
             label="Tax rate in %"
-            hint="Added to the price at the till. Enter 0 for no tax."
+            hint={
+              canSetTaxRate
+                ? 'Added to the price at the till. Enter 0 for no tax.'
+                : 'Only a manager can change the tax rate.'
+            }
             inputMode="decimal"
+            readOnly={!canSetTaxRate}
             {...form.field('taxRate')}
           />
           <TextField

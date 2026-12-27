@@ -2,6 +2,7 @@
 
 import type { Product, ProductDetailsInput, ProductInput } from '@/api/types'
 import { barcodeProblem } from '@/domain/barcode'
+import { can } from '@/domain/permissions'
 import { db, newId } from '../db'
 import { notFound, Refusal, route } from '../route'
 import type { StoredUser } from '../seed'
@@ -46,6 +47,14 @@ function refuseBelowCost(
       'BELOW_COST',
       'The selling price is below cost. Only a manager can confirm this.',
     )
+  }
+}
+
+/** The tax rate decides what customers pay, so changing it is as sensitive as changing a price. */
+function refuseTaxChangeByOthers(newRate: number | undefined, product: Product, user: StoredUser) {
+  const isChange = newRate !== undefined && newRate !== product.taxRate
+  if (isChange && !can(user.role, 'price.edit')) {
+    throw new Refusal(403, 'FORBIDDEN', 'Only a manager can change the tax rate.')
   }
 }
 
@@ -110,6 +119,7 @@ export const productRoutes = [
     const product = findProduct(params.id!)
     refuseBadBarcode(body.barcode)
     refuseDuplicates(body, product.id)
+    refuseTaxChangeByOthers(body.taxRate, product, user)
     // Raising the cost above the current price is the same risk as lowering the price.
     if (body.costPrice !== undefined && body.costPrice !== product.costPrice) {
       refuseBelowCost(product.sellingPrice, body.costPrice, user, true)
