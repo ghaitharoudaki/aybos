@@ -41,6 +41,8 @@ export interface Product {
   categoryName: string
   costPrice: number
   sellingPrice: number
+  /** In percent, for example 5 for 5%. */
+  taxRate: number
   reorderLevel: number
   currentStock: number
   status: 'ACTIVE' | 'ARCHIVED'
@@ -52,6 +54,7 @@ export interface ProductDetailsInput {
   barcode: string
   categoryId: string
   costPrice: number
+  taxRate: number
   reorderLevel: number
 }
 
@@ -66,11 +69,21 @@ export interface CheckoutInput {
   tenderAmount: number
 }
 
+export interface ReceiptItem {
+  productId: string
+  name: string
+  qty: number
+  unitPrice: number
+  /** Price times quantity, before tax. */
+  lineTotal: number
+  taxAmount: number
+}
+
 export interface Receipt {
   receiptId: string
   createdAt: string
   cashierName: string
-  items: { productId: string; name: string; qty: number; unitPrice: number; lineTotal: number }[]
+  items: ReceiptItem[]
   subtotal: number
   tax: number
   total: number

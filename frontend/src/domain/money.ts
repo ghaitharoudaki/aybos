@@ -23,18 +23,6 @@ export function sum(amounts: number[]): number {
   return fromCents(cents)
 }
 
-/** A tax rate of 5% is written as 0.05. */
-export function addTax(subtotal: number, taxRate: number) {
-  // The rate also becomes a whole number (0.05 -> 500) to keep the rounding exact.
-  const wholeRate = Math.round(taxRate * 10_000)
-  const taxInCents = Math.round((toCents(subtotal) * wholeRate) / 10_000)
-  return {
-    subtotal,
-    tax: fromCents(taxInCents),
-    total: fromCents(toCents(subtotal) + taxInCents),
-  }
-}
-
 /** Reads an amount that a person typed. Returns null when it is not a usable amount. */
 export function parseAmount(text: string): number | null {
   const withoutSeparators = toWesternDigits(text).replace(/[\s,]/g, '')

@@ -111,6 +111,7 @@ test('only a manager can price below cost, and must say so', async () => {
     costPrice: 10,
     sellingPrice: 9,
     reorderLevel: 1,
+    taxRate: 5,
     managerOverride: true,
   }
   expect(await fail(api.createProduct(input))).toMatchObject({ status: 409, code: 'BELOW_COST' })
@@ -132,6 +133,7 @@ test('a duplicate barcode names the product that has it', async () => {
         costPrice: 1,
         sellingPrice: 2,
         reorderLevel: 1,
+        taxRate: 5,
       }),
     ),
   ).toMatchObject({
@@ -266,4 +268,14 @@ test('a low-stock alert says how many units are sold a day, averaged over four w
     .reduce((total, movement) => total - movement.quantityDelta, 0)
   expect(alert.soldPerDay).toBeCloseTo(unitsSold / 28, 1)
   expect(alert.soldPerDay).toBeGreaterThan(0)
+})
+
+test('a receipt stores the tax of every line', async () => {
+  await signInAs('CASHIER')
+  const bread = await productBySku('BAK-001')
+  const soap = await productBySku('HOU-001')
+  const items = [bread, soap].map((product) => ({ productId: product.id, qty: 2 }))
+  const receipt = await api.checkout({ items, tenderType: 'CARD', tenderAmount: 0 }, 'k4')
+  expect(receipt.items.map((item) => item.taxAmount)).toEqual([0, 30])
+  expect(receipt.tax).toBe(30)
 })

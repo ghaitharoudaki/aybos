@@ -28,9 +28,9 @@ test('scanning adds the product, and scanning it again raises the quantity', asy
   await user.keyboard(`${barcodeOf('DAI-001')}{Enter}`)
 
   await waitFor(() => expect(within(rowOf('DAI-001')).getByText('240.00')).toBeInTheDocument())
-  // 2 x 120 + 1 x 40 = 280, plus 5% tax.
-  expect(screen.getByText('294.00')).toBeInTheDocument()
-  expect(screen.getByText('14.00')).toBeInTheDocument()
+  // 2 x 120 + 1 x 40 = 280. The milk is taxed at 5%, the bread is not taxed.
+  expect(screen.getByText('12.00')).toBeInTheDocument()
+  expect(screen.getByText('292.00')).toBeInTheDocument()
 })
 
 test('an unknown barcode is reported and leaves the cart alone', async () => {
@@ -165,4 +165,18 @@ test('trying again after a lost connection cannot charge the customer twice', as
 
   expect(keys[0]).toBeTruthy()
   expect(keys[1]).toBe(keys[0])
+})
+
+test('the total on screen is exactly what the server charges, with mixed tax rates', async () => {
+  const user = await openCheckout()
+  await scan(user, 'BAK-001') // 40 without tax
+  await scan(user, 'DAI-001') // 120 at 5%
+  await scan(user, 'HOU-001') // 150 at 10%
+  expect(screen.getByText('331.00')).toBeInTheDocument()
+
+  await user.keyboard('{F12}')
+  await user.keyboard('331{Enter}')
+  const done = await screen.findByRole('dialog', { name: 'Sale complete' })
+  expect(within(done).getByTestId('change-due')).toHaveTextContent('0.00')
+  expect(db.receipts.at(-1)).toMatchObject({ subtotal: 310, tax: 21, total: 331 })
 })

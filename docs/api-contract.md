@@ -83,11 +83,22 @@ Idempotency-Key: 5f0c...
 { "items": [{ "productId": "...", "qty": 2 }], "tenderType": "CASH", "tenderAmount": 500 }
 ```
 
-- **No prices are sent.** The server reads them, adds the tax and returns the totals, which are the ones charged.
+- **No prices and no tax rates are sent.** The server reads both, works out the tax and returns the totals, which are the
+  ones charged.
 - **`Idempotency-Key`** names one sale. If the connection drops, the till cannot know whether the sale went through and
   sends the same key again. The server then returns the first receipt instead of selling twice. A unique column on
   `sales_receipts` is enough.
 - For `CARD`, the server ignores `tenderAmount`.
+
+### Tax
+
+- Every product has its own `taxRate` in percent, for example `5` for 5%, as in `products.tax_rate`.
+- Prices are before tax. For each line of a sale: `lineTotal = unitPrice × qty`, then
+  `taxAmount = lineTotal × taxRate / 100`, rounded to two decimals, half a cent up.
+- `subtotal` is the sum of all `lineTotal`, `tax` the sum of all `taxAmount`, and `total` is both together.
+- **Round on every line, not on the total.** The till does the same to show the total before payment. Any other way can
+  differ by a cent, and the cashier would ask for the wrong amount.
+- Each item of a `Receipt` includes its `taxAmount`, as in `sales_items.tax_amount`.
 
 ### Receiving
 
@@ -108,4 +119,6 @@ one `SUM` over `stock_movement_log`. The screens use it for "3 days left".
 3. **Shrinkage.** The report lists `SHRINKAGE` as a write-off reason, but the ledger has no such type. The frontend sends
    `ADJUSTMENT`, with a note.
 4. **Cost prices at the till.** `GET /products?code=` can leave out `costPrice` for cashiers. The till does not use it.
-5. **Tax rate and currency.** Both sides need the same values. The frontend reads `VITE_TAX_RATE` and `VITE_CURRENCY`.
+5. **Meaning of `sales_items.line_total`.** The frontend takes it as the amount before tax. Please confirm.
+6. **Tax rate of existing products.** Clerks and managers can both change it on the product form. If only managers should,
+   the server has to refuse it for `INVENTORY`.

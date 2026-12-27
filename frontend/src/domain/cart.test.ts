@@ -14,6 +14,7 @@ const milk = {
   sku: 'DAI-001',
   barcode: '1',
   sellingPrice: 12.5,
+  taxRate: 5,
   currentStock: 3,
 }
 const bread = {
@@ -22,6 +23,7 @@ const bread = {
   sku: 'BAK-001',
   barcode: '2',
   sellingPrice: 4,
+  taxRate: 0,
   currentStock: 0,
 }
 
@@ -50,9 +52,9 @@ test('removing a line selects its neighbour so the keyboard keeps working', () =
   expect(removeLine(removeLine(cart, 'p2'), 'p1').selectedId).toBeNull()
 })
 
-test('totals add tax on the whole sale', () => {
+test('totals tax every product at its own rate', () => {
   const cart = setQty(addProduct(addProduct(emptyCart, milk), bread), 'p1', 2)
-  expect(cartTotals(cart, 0.05)).toEqual({ subtotal: 29, tax: 1.45, total: 30.45, units: 3 })
+  expect(cartTotals(cart)).toEqual({ subtotal: 29, tax: 1.25, total: 30.25, units: 3 })
 })
 
 test('change due is exact, and null while the cash is short', () => {

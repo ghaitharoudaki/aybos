@@ -24,7 +24,7 @@ interface PaymentDialogProps {
 }
 
 export function PaymentDialog({ cart, onPaid, onOutOfStock, onClose }: PaymentDialogProps) {
-  const { total } = cartTotals(cart, config.taxRate)
+  const { total } = cartTotals(cart)
   const [tenderType, setTenderType] = useState<TenderType>('CASH')
   const [cashText, setCashText] = useState('')
   const [cashError, setCashError] = useState<string>()
