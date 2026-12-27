@@ -1,0 +1,168 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import type { UserEvent } from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { db } from '@/mocks/db'
+import { renderApp } from '@/test/renderApp'
+import { server } from '@/test/server'
+
+const productBySku = (sku: string) => db.products.find((product) => product.sku === sku)!
+const barcodeOf = (sku: string) => productBySku(sku).barcode
+
+async function openCheckout() {
+  const user = await renderApp('/checkout', 'CASHIER')
+  await screen.findByLabelText('Scan a barcode or type an SKU')
+  return user
+}
+
+async function scan(user: UserEvent, sku: string) {
+  await user.keyboard(`${barcodeOf(sku)}{Enter}`)
+  await screen.findByRole('row', { name: new RegExp(productBySku(sku).name) })
+}
+
+const rowOf = (sku: string) => screen.getByRole('row', { name: new RegExp(productBySku(sku).name) })
+
+test('scanning adds the product, and scanning it again raises the quantity', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await scan(user, 'BAK-001')
+  await user.keyboard(`${barcodeOf('DAI-001')}{Enter}`)
+
+  await waitFor(() => expect(within(rowOf('DAI-001')).getByText('240.00')).toBeInTheDocument())
+  // 2 x 120 + 1 x 40 = 280, plus 5% tax.
+  expect(screen.getByText('294.00')).toBeInTheDocument()
+  expect(screen.getByText('14.00')).toBeInTheDocument()
+})
+
+test('an unknown barcode is reported and leaves the cart alone', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await user.keyboard('4006381333931{Enter}')
+
+  expect(await screen.findByText(/Unrecognized barcode: 4006381333931/)).toBeInTheDocument()
+  expect(screen.getAllByRole('row')).toHaveLength(2) // the header and the milk
+})
+
+test('a whole cash sale works with the keyboard alone', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await user.keyboard('{F12}')
+  await user.keyboard('200{Enter}')
+
+  const done = await screen.findByRole('dialog', { name: 'Sale complete' })
+  // 120 + 5% tax = 126, and 200 - 126 = 74.
+  expect(within(done).getByTestId('change-due')).toHaveTextContent('74.00')
+
+  await user.keyboard('{Enter}')
+  expect(await screen.findByText('Ready for the next customer')).toBeInTheDocument()
+  expect(screen.getByLabelText('Scan a barcode or type an SKU')).toHaveFocus()
+  expect(productBySku('DAI-001').currentStock).toBe(63)
+})
+
+test('too little cash is refused with the missing amount', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await user.keyboard('{F12}')
+  await user.keyboard('100{Enter}')
+  expect(await screen.findByText('26.00 is still missing.')).toBeInTheDocument()
+})
+
+test('F9 switches to card, which needs no amount', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await user.keyboard('{F12}')
+  await user.keyboard('{F9}')
+  await user.keyboard('{F12}')
+  expect(await screen.findByRole('dialog', { name: 'Sale complete' })).toHaveTextContent('Card')
+})
+
+test('a scan during payment never ends up as the cash amount', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await user.keyboard('{F12}')
+  await user.keyboard(`${barcodeOf('BAK-001')}{Enter}`)
+
+  expect(await screen.findByText(/Scan ignored/)).toBeInTheDocument()
+  expect(screen.getByLabelText('Cash received')).toHaveValue('')
+  expect(screen.queryByRole('dialog', { name: 'Sale complete' })).not.toBeInTheDocument()
+})
+
+test('F2 changes the quantity and F4 removes the line', async () => {
+  const user = await openCheckout()
+  await scan(user, 'BAK-001')
+  await scan(user, 'DAI-001')
+  await user.keyboard('{F2}')
+  await user.keyboard('5{Enter}')
+  expect(within(rowOf('DAI-001')).getByText('600.00')).toBeInTheDocument()
+
+  await user.keyboard('{F4}')
+  expect(screen.queryByRole('row', { name: /Whole milk/ })).not.toBeInTheDocument()
+  expect(rowOf('BAK-001')).toBeInTheDocument()
+})
+
+test('clearing the sale can be undone', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await user.keyboard('{F8}')
+  expect(screen.getByText('Ready for the next customer')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(rowOf('DAI-001')).toBeInTheDocument()
+})
+
+test('a product with no stock is flagged on its line', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-004')
+  expect(within(rowOf('DAI-004')).getByText(/Out of stock/)).toBeInTheDocument()
+})
+
+test('when another till took the last unit, the sale stays open and shows what is left', async () => {
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  productBySku('DAI-001').currentStock = 0
+
+  await user.keyboard('{F12}')
+  await user.keyboard('200{Enter}')
+
+  expect(await screen.findByText(/The sale was not completed/)).toBeInTheDocument()
+  expect(within(rowOf('DAI-001')).getByText(/Out of stock/)).toBeInTheDocument()
+})
+
+test('the till never sends a price', async () => {
+  let sent: unknown
+  server.use(
+    http.post('*/api/v1/sales/checkout', async ({ request }) => {
+      sent = await request.json()
+      return HttpResponse.json({ code: 'STOP', message: 'stop' }, { status: 500 })
+    }),
+  )
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await user.keyboard('{F12}')
+  await user.keyboard('200{Enter}')
+  await screen.findByText('stop')
+  expect(sent).toEqual({
+    items: [{ productId: productBySku('DAI-001').id, qty: 1 }],
+    tenderType: 'CASH',
+    tenderAmount: 200,
+  })
+})
+
+test('trying again after a lost connection cannot charge the customer twice', async () => {
+  const keys: (string | null)[] = []
+  server.use(
+    http.post('*/api/v1/sales/checkout', ({ request }) => {
+      keys.push(request.headers.get('Idempotency-Key'))
+      if (keys.length === 1) return HttpResponse.error()
+      return undefined // the second try goes on to the normal mock server
+    }),
+  )
+  const user = await openCheckout()
+  await scan(user, 'DAI-001')
+  await user.keyboard('{F12}')
+  await user.keyboard('200{Enter}')
+  await screen.findByText(/server cannot be reached/)
+  await user.click(screen.getByRole('button', { name: /Complete sale/ }))
+  await screen.findByRole('dialog', { name: 'Sale complete' })
+
+  expect(keys[0]).toBeTruthy()
+  expect(keys[1]).toBe(keys[0])
+})
