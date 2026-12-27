@@ -1,18 +1,17 @@
 # API contract
 
-What the frontend sends and expects. The same rules exist as runnable tests in
-`frontend/src/mocks/server.test.ts`, and as types in `frontend/src/api/types.ts`.
+What the frontend sends and what the API answers. The same rules exist as runnable tests in `backend/tests`, and as types
+in `frontend/src/api/types.ts`.
 
-**Status:** proposal by the frontend, to be agreed with the backend.
+**Status:** implemented on both sides.
 
 ## General
 
 - Prefix `/api/v1`. JSON in both directions, field names in `camelCase`.
 - `Authorization: Bearer <token>` on everything except the login.
-- **Money** is a JSON number with at most two decimals, for example `1250.5`. If the ORM returns decimals as text,
-  convert them first.
-- **Ids** are text. Ids of receipts, purchase orders and goods received notes are printed and read aloud, so please make
-  them short, such as `PO-1042`.
+- **Money** is a JSON number with at most two decimals, for example `1250.5`.
+- **Ids** are text. Receipts, purchase orders and goods received notes are printed and read aloud, so they have a prefix:
+  `R-12`, `PO-7`, `GRN-3`.
 - **Times** are ISO 8601 in UTC. **Dates** are `YYYY-MM-DD` in the store's local time.
 - The role is checked on the server for every request. The frontend only hides what would be refused.
 
@@ -31,12 +30,14 @@ What the frontend sends and expects. The same rules exist as runnable tests in
 | 401 | `INVALID_CREDENTIALS` | Wrong username or password | |
 | 401 | `UNAUTHENTICATED` | Token missing, expired, or account deactivated | |
 | 403 | `ACCOUNT_INACTIVE` | Login of an inactive account | |
+| 403 | `ACCOUNT_LOCKED` | Five wrong passwords in a row, for 15 minutes | |
 | 403 | `FORBIDDEN` | The role may not do this | |
 | 403 | `MANAGER_SIGN_OFF_REQUIRED` | Delivery more than 10% over the order | |
 | 404 | `NOT_FOUND` | | |
 | 409 | `DUPLICATE` | Barcode, SKU, username, supplier or category exists | `field`, `existingName` |
 | 409 | `BELOW_COST` | Selling price under cost without a manager's confirmation | |
 | 409 | `INSUFFICIENT_STOCK` | Sale or write-off exceeds the stock | `productId`, `available` |
+| 409 | `PRODUCT_ARCHIVED` | Sale of a product that is no longer offered | |
 | 409 | `INVALID_STATE` | The order has moved on in the meantime | `status` |
 | 409 | `SUPPLIER_INACTIVE` | Order for an inactive supplier | `field` |
 | 409 | `LAST_MANAGER` | The only active manager would lose the role | |
@@ -44,6 +45,7 @@ What the frontend sends and expects. The same rules exist as runnable tests in
 ## Endpoints
 
 M = manager, C = cashier, I = inventory, P = purchasing. **New** marks endpoints that the report does not list yet.
+`GET /health` needs no login.
 
 | Endpoint | Roles | Sends | Returns |
 |---|---|---|---|
@@ -86,8 +88,8 @@ Idempotency-Key: 5f0c...
 - **No prices and no tax rates are sent.** The server reads both, works out the tax and returns the totals, which are the
   ones charged.
 - **`Idempotency-Key`** names one sale. If the connection drops, the till cannot know whether the sale went through and
-  sends the same key again. The server then returns the first receipt instead of selling twice. A unique column on
-  `sales_receipts` is enough.
+  sends the same key again. The server then returns the first receipt instead of selling twice. The key is
+  stored in `sales_receipts.idempotency_key`.
 - For `CARD`, the server ignores `tenderAmount`.
 
 ### Tax
@@ -109,16 +111,13 @@ Idempotency-Key: 5f0c...
 
 ### Low-stock alerts
 
-`soldPerDay` **(new field)** is the number of units sold in the last 28 days divided by 28, rounded to one decimal. It is
-one `SUM` over `stock_movement_log`. The screens use it for "3 days left".
+`soldPerDay` is the number of units sold in the last 28 days divided by 28, rounded to one decimal. The screens use it for
+"3 days left".
 
 ## To settle together
 
-1. **Below-cost prices.** The report gives `products` a database rule `CHECK (selling_price >= cost_price)`. It would
-   refuse a price that a manager has confirmed, so this has to be checked in `ProductValidator` instead.
-2. **Prices in the checkout request.** Table 9 and the code sample in the report send a price from the browser. The project
-   rules forbid that.
-3. **Shrinkage.** The report lists `SHRINKAGE` as a write-off reason, but the ledger has no such type. The frontend sends
-   `ADJUSTMENT`, with a note.
-4. **Cost prices at the till.** `GET /products?code=` can leave out `costPrice` for cashiers. The till does not use it.
-5. **Meaning of `sales_items.line_total`.** The frontend takes it as the amount before tax. Please confirm.
+1. **Report, Chapter 5.** `CHECK (selling_price >= cost_price)` is not in the database, because a manager may confirm a lower
+   price. Table 9 still shows a price in the checkout request. Both need a correction in the report.
+2. **Shrinkage.** The report lists `SHRINKAGE` as a write-off reason. The ledger stores it as `ADJUSTMENT`, with a note.
+3. **Meaning of `sales_items.line_total`.** It holds the amount before tax. Fahed, please confirm.
+4. **Changes of a tax rate** are not recorded. `price_audit_log` only has room for prices.

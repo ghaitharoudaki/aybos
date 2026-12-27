@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { DEMO_PASSWORD } from '@/mocks/seed'
+import { DEMO_PASSWORD } from '@/test/fakeServer/seed'
 import { renderApp } from '@/test/renderApp'
 import { server } from '@/test/server'
 

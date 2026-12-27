@@ -6,7 +6,7 @@ Owner: Ghaith Samer Aroudaki ([@ghaitharoudaki](https://github.com/ghaitharoudak
 
 ## Start it
 
-You need Node.js 22.12 or newer.
+You need Node.js 22.12 or newer, and the backend has to run first: see [`backend/README.md`](../backend/README.md).
 
 ```bash
 cd frontend
@@ -14,15 +14,11 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173> and pick one of the four demo accounts. No backend is needed: the app starts with
-demo data that lives in the browser tab and resets when the tab is closed.
+Open <http://localhost:5173> and sign in, for example as `manager` with the password `demo1234`. The other accounts are
+listed in the backend README.
 
-## Connect the real backend
-
-Copy `.env.example` to `.env` and set `VITE_API_MODE=live`. The development server then forwards `/api` to
-`http://localhost:3000`. What the backend has to answer is written in
-[`docs/api-contract.md`](../docs/api-contract.md). The tests in `src/mocks/server.test.ts` describe the same rules
-as runnable examples.
+The development server passes everything under `/api` on to `http://localhost:3000`. Settings such as the store name are
+optional, see `.env.example`.
 
 ## Commands
 
@@ -45,8 +41,7 @@ src/
 ├── ui/         Building blocks used by every screen: buttons, fields, tables, dialogs.
 ├── app/        The frame around the screens: routes, menu, session.
 ├── api/        The only place that talks to the server, and the types it exchanges.
-├── mocks/      The demo backend, one file per module. Left out of the live build.
-└── test/       Helpers for the tests.
+└── test/       Helpers for the tests, with a fake server that stands in for the backend.
 ```
 
 Good places to start reading: `domain/cart.ts`, then `features/checkout/CheckoutPage.tsx`.

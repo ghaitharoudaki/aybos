@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { db } from '@/mocks/db'
+import { db } from '@/test/fakeServer/db'
 import { renderApp } from '@/test/renderApp'
 import { server } from '@/test/server'
 

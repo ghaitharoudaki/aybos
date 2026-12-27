@@ -1,5 +1,5 @@
-// Demo data: a small supermarket with a few days of deliveries and sales.
-// Names, people and companies are invented. Dates are relative to today, so the demo stays fresh.
+// The store that the tests work with: the same one as in backend/database/seed.sql.
+// Names, people and companies are invented.
 
 import type {
   Category,

@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { clearSession } from '@/app/session'
-import { resetDb } from '@/mocks/db'
+import { resetDb } from '@/test/fakeServer/db'
 import { server } from './server'
 
 // jsdom has no modal dialogs. These stand-ins only open and close.

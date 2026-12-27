@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { db } from '@/mocks/db'
+import { db } from '@/test/fakeServer/db'
 import { renderApp } from '@/test/renderApp'
 
 const stockOf = (sku: string) => db.products.find((product) => product.sku === sku)!.currentStock

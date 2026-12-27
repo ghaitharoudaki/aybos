@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { db } from '@/mocks/db'
+import { db } from '@/test/fakeServer/db'
 import { renderApp } from '@/test/renderApp'
 
 const taskNamed = async (name: RegExp) =>
