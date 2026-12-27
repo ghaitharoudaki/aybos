@@ -22,14 +22,14 @@ optional, see `.env.example`.
 
 ## Commands
 
-| Command            | What it does                                     |
-| ------------------ | ------------------------------------------------ |
-| `npm run dev`      | Starts the app for development                   |
-| `npm test`         | Runs all tests once                              |
-| `npm run coverage` | Runs the tests and measures coverage             |
-| `npm run lint`     | Checks the code for mistakes                     |
-| `npm run format`   | Formats the code                                 |
-| `npm run build`    | Checks types and builds the files for the server |
+| Command            | What it does                         |
+| ------------------ | ------------------------------------ |
+| `npm run dev`      | Starts the app for development       |
+| `npm test`         | Runs all tests once                  |
+| `npm run coverage` | Runs the tests and measures coverage |
+| `npm run lint`     | Checks the code for mistakes         |
+| `npm run format`   | Formats the code                     |
+| `npm run build`    | Builds the files for the server      |
 
 ## Where to find things
 
@@ -40,31 +40,31 @@ src/
 ├── features/   One folder per area: checkout, products, inventory, purchases, suppliers, ...
 ├── ui/         Building blocks used by every screen: buttons, fields, tables, dialogs.
 ├── app/        The frame around the screens: routes, menu, session.
-├── api/        The only place that talks to the server, and the types it exchanges.
+├── api/        The only place that talks to the server.
 └── test/       Helpers for the tests, with a fake server that stands in for the backend.
 ```
 
-Good places to start reading: `domain/cart.ts`, then `features/checkout/CheckoutPage.tsx`.
+Good places to start reading: `domain/cart.js`, then `features/checkout/CheckoutPage.jsx`.
 
 ## Names from the UML diagrams
 
 | Diagram                        | Code                                         |
 | ------------------------------ | -------------------------------------------- |
-| `CartEngine`                   | `src/domain/cart.ts`                         |
-| `TaxCalculator` (display only) | `src/domain/tax.ts`                          |
-| `BarcodeScannerHook`           | `src/features/checkout/useBarcodeScanner.ts` |
+| `CartEngine`                   | `src/domain/cart.js`                         |
+| `TaxCalculator` (display only) | `src/domain/tax.js`                          |
+| `BarcodeScannerHook`           | `src/features/checkout/useBarcodeScanner.js` |
 
 ## Checkout keys
 
-| Key                       | Action                                       |
-| ------------------------- | -------------------------------------------- |
-| Scanner, or SKU and Enter | Add a product                                |
-| ↑ ↓                       | Choose a line                                |
-| F2                        | Change the quantity                          |
-| F4                        | Remove the line                              |
-| F8                        | Clear the sale (can be undone)               |
-| F12                       | Take payment, and again to complete the sale |
-| F9                        | Switch between cash and card                 |
-| Enter                     | Next customer                                |
+| Key                        | Action                                       |
+| -------------------------- | -------------------------------------------- |
+| Scanner, or name and Enter | Add a product                                |
+| ↑ ↓                        | Choose a line                                |
+| F2                         | Change the quantity                          |
+| F4                         | Remove the line                              |
+| F8                         | Clear the sale (can be undone)               |
+| F12                        | Take payment, and again to complete the sale |
+| F9                         | Switch between cash and card                 |
+| Enter                      | Next customer                                |
 
 To print receipts without a print window, set `VITE_AUTO_PRINT=true` and start Chrome with `--kiosk-printing`.

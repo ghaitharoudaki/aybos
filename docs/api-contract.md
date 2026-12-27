@@ -1,7 +1,7 @@
 # API contract
 
-What the frontend sends and what the API answers. The same rules exist as runnable tests in `backend/tests`, and as types
-in `frontend/src/api/types.ts`.
+What the frontend sends and what the API answers. The same rules exist as runnable tests in `backend/tests`.
+What each object contains is listed under [Data](#data).
 
 **Status:** implemented on both sides.
 
@@ -113,6 +113,36 @@ Idempotency-Key: 5f0c...
 
 `soldPerDay` is the number of units sold in the last 28 days divided by 28, rounded to one decimal. The screens use it for
 "3 days left".
+
+## Data
+
+Fields are always present unless it says otherwise. `null` means "not yet" or "none".
+
+| Object | Fields |
+|---|---|
+| `User` | `id`, `username`, `fullName`, `role`, `status` |
+| `Category` | `id`, `name` |
+| `Product` | `id`, `name`, `sku`, `barcode`, `categoryId`, `categoryName`, `costPrice` (not for cashiers), `sellingPrice`, `taxRate`, `reorderLevel`, `currentStock`, `status` |
+| `Receipt` | `receiptId`, `createdAt`, `cashierName`, `items`, `subtotal`, `tax`, `total`, `tenderType`, `tenderAmount`, `changeDue` |
+| `Receipt.items[]` | `productId`, `name`, `qty`, `unitPrice`, `lineTotal` (before tax), `taxAmount` |
+| `StockMovement` | `id`, `productId`, `type`, `quantityDelta`, `balanceAfter`, `referenceId` or null, `note` or null, `userName`, `createdAt` |
+| `Supplier` | `id`, `name`, `contactPerson`, `phone`, `email`, `address`, `paymentTerms`, `status` |
+| `PurchaseOrder` | `id`, `supplierId`, `supplierName`, `status`, `expectedDate`, `createdAt`, `createdBy`, `decidedBy` or null, `rejectionReason` or null, `totalCost`, `items`, `goodsReceivedNotes` |
+| `PurchaseOrder.items[]` | `productId`, `productName`, `sku`, `qty`, `unitCost`, `receivedQty` |
+| `goodsReceivedNotes[]` | `id`, `createdAt`, `receivedBy`, `items [{ productId, productName, receivedQty }]` |
+| `StockAlert` | `productId`, `productName`, `sku`, `currentStock`, `reorderLevel`, `costPrice`, `level`, `soldPerDay` |
+| `DailyReport` | `date`, `revenue`, `cashTotal`, `cardTotal`, `tax`, `count`, `averageBasket`, `topProducts [{ productId, name, qty, revenue }]` |
+
+| Field | Possible values |
+|---|---|
+| `role` | `MANAGER`, `CASHIER`, `INVENTORY`, `PURCHASING` |
+| `status` of a user or supplier | `ACTIVE`, `INACTIVE` |
+| `status` of a product | `ACTIVE`, `ARCHIVED` |
+| `status` of an order | `DRAFT`, `PENDING`, `ISSUED`, `PARTIALLY_RECEIVED`, `COMPLETED`, `REJECTED` |
+| `tenderType` | `CASH`, `CARD` |
+| `type` of a movement | `SALE`, `PURCHASE_RECEIPT`, `DAMAGE`, `EXPIRY`, `ADJUSTMENT`. A write-off uses the last three |
+| `paymentTerms` | `COD`, `NET15`, `NET30`, `NET60` |
+| `level` of an alert | `OUT_OF_STOCK`, `CRITICAL`, `LOW` |
 
 ## To settle together
 
