@@ -2,7 +2,8 @@
 // as typed, and becomes numbers only when the order is saved.
 
 import type { Product, PurchaseItem } from '@/api/types'
-import { parseAmount, parseUnits, times, sum } from '@/domain/money'
+import { parseAmount, parseUnits, sum, times } from '@/domain/money'
+import { suggestedOrder } from '@/domain/restock'
 
 export interface OrderLine {
   /** Only identifies the line on screen, it is never sent. */
@@ -29,13 +30,12 @@ export function lineFromItem(item: PurchaseItem): OrderLine {
   return { key: nextKey++, productId, qty: String(qty), unitCost: String(unitCost) }
 }
 
-/** Starts a line from a low-stock alert: enough to bring the shelf to twice the reorder level. */
+/** Starts a line for a product that ran low. */
 export function lineForRestocking(product: Product): OrderLine {
-  const suggestedQty = Math.max(1, product.reorderLevel * 2 - product.currentStock)
   return {
     key: nextKey++,
     productId: product.id,
-    qty: String(suggestedQty),
+    qty: String(suggestedOrder(product.reorderLevel, product.currentStock)),
     unitCost: String(product.costPrice),
   }
 }

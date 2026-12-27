@@ -1,89 +1,58 @@
 // Low-stock alerts (UC-12), the most urgent first.
 
 import { Link } from 'react-router-dom'
-import { useLowStock } from '@/api/queries'
-import type { AlertLevel, StockAlert } from '@/api/types'
+import type { PurchaseOrder, StockAlert } from '@/api/types'
 import { useUser } from '@/app/session'
 import { can } from '@/domain/permissions'
+import { daysLeftText, nextStep, type NextStep } from '@/domain/restock'
 import { Notice } from '@/ui/Notice'
-import { PageError, PageLoading } from '@/ui/PageStates'
 import { StockTag } from '@/ui/tags'
 
-const BAR_COLOURS: Record<AlertLevel, string> = {
-  OUT_OF_STOCK: 'bg-out',
-  CRITICAL: 'bg-low-solid',
-  LOW: 'bg-low-solid/50',
+interface LowStockSectionProps {
+  alerts: StockAlert[]
+  orders: PurchaseOrder[]
 }
 
-export function LowStockSection() {
-  const alerts = useLowStock()
+export function LowStockSection({ alerts, orders }: LowStockSectionProps) {
   const user = useUser()
-  const canOrder = can(user.role, 'purchase.create')
+  const canOpenProduct = can(user.role, 'stock.view')
 
+  if (alerts.length === 0) {
+    return <Notice tone="good">All inventory levels healthy. Zero alerts.</Notice>
+  }
   return (
-    <section>
-      <h2 className="mb-2 text-lg font-bold">Needs reordering</h2>
-      {alerts.isPending && <PageLoading />}
-      {alerts.isError && <PageError error={alerts.error} onReload={() => alerts.refetch()} />}
-      {alerts.data?.length === 0 && (
-        <Notice tone="good">All inventory levels healthy. Zero alerts.</Notice>
-      )}
-      {alerts.data && alerts.data.length > 0 && (
-        <div className="rounded-md bg-sheet">
-          <table className="w-full">
-            <thead className="border-b-2 border-ink text-sm">
-              <tr>
-                <th className="px-4 py-2 text-start">Product</th>
-                <th className="px-4 py-2 text-start">Level</th>
-                <th className="px-4 py-2 text-start max-sm:hidden">In stock, of reorder level</th>
-                {canOrder && <th className="px-4 py-2 text-start">Action</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {alerts.data.map((alert) => (
-                <tr key={alert.productId} className="border-b border-rail last:border-0">
-                  <td className="px-4 py-2.5 font-semibold">{alert.productName}</td>
-                  <td className="px-4">
-                    <StockTag level={alert.level} />
-                  </td>
-                  <td className="px-4 max-sm:hidden">
-                    <StockBar alert={alert} />
-                  </td>
-                  {canOrder && (
-                    <td className="px-4">
-                      <Link
-                        to={`/purchases/new?product=${alert.productId}`}
-                        aria-label={`Order ${alert.productName}`}
-                        className="font-semibold text-berry underline underline-offset-4"
-                      >
-                        Order
-                      </Link>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+    <section className="panel" aria-label="Low stock">
+      <h2 className="px-5 pb-2 pt-4 font-medium text-ink-soft">Low stock</h2>
+      <ul className="divide-y divide-rail border-t border-rail">
+        {alerts.map((alert) => (
+          <li key={alert.productId} className="flex items-center justify-between gap-4 px-5 py-3">
+            <div>
+              {canOpenProduct ? (
+                <Link to={`/inventory/${alert.productId}`} className="text-link">
+                  {alert.productName}
+                </Link>
+              ) : (
+                <span className="font-medium">{alert.productName}</span>
+              )}
+              <p className="text-sm text-ink-soft">{describe(alert, orders)}</p>
+            </div>
+            <StockTag level={alert.level} />
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
 
-/** How full the shelf is, compared with the level at which it should be refilled. */
-function StockBar({ alert }: { alert: StockAlert }) {
-  const percent = (alert.currentStock / alert.reorderLevel) * 100
-  return (
-    <div className="flex items-center gap-3">
-      <span className="w-16 whitespace-nowrap text-end">
-        <strong>{alert.currentStock}</strong> of {alert.reorderLevel}
-      </span>
-      <span aria-hidden className="h-2 w-28 overflow-hidden rounded-sm bg-floor">
-        <span
-          className={`block h-full rounded-e ${BAR_COLOURS[alert.level]}`}
-          style={{ width: `${percent}%` }}
-        />
-      </span>
-    </div>
-  )
+function describe(alert: StockAlert, orders: PurchaseOrder[]): string {
+  const { productId, reorderLevel, currentStock, soldPerDay } = alert
+  const step = nextStep(productId, reorderLevel, currentStock, orders)
+  const timeLeft = currentStock > 0 ? `${daysLeftText(currentStock, soldPerDay)}, ` : ''
+  return `${timeLeft}${currentStock} in stock, ${describeStep(step)}`
+}
+
+function describeStep(step: NextStep): string {
+  if (step.kind === 'on-the-way') return `${step.units} on the way`
+  if (step.kind === 'waiting') return `${step.units} waiting for approval`
+  return 'nothing ordered'
 }

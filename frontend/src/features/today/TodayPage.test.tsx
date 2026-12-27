@@ -2,37 +2,52 @@ import { screen, within } from '@testing-library/react'
 import { db } from '@/mocks/db'
 import { renderApp } from '@/test/renderApp'
 
-test('the manager sees sales, approvals and stock alerts', async () => {
+const taskNamed = async (name: RegExp) =>
+  (await screen.findByRole('heading', { name })).closest('li')!
+
+test('the manager is told how many things need attention, the approval first', async () => {
   await renderApp('/today', 'MANAGER')
+  expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+    /Rana. \d things need you/,
+  )
+  const task = await taskNamed(/Approve PO-1006 to Ghouta Dairy Farms, 7,770.00/)
+  expect(task).toHaveTextContent('Nothing is ordered until you approve')
+  expect(within(task).getByRole('link', { name: 'Review order' })).toHaveAttribute(
+    'href',
+    '/purchases/PO-1006',
+  )
   expect(await screen.findByText('Sales today')).toBeInTheDocument()
-  expect(await screen.findByRole('link', { name: 'PO-1006' })).toBeInTheDocument()
-  expect(await screen.findByRole('row', { name: /Labneh.*Out of stock/ })).toBeInTheDocument()
 })
 
-test('the most urgent products come first', async () => {
-  await renderApp('/today', 'PURCHASING')
-  await screen.findByRole('row', { name: /Labneh/ })
-  const levels = screen.getAllByText(/^(Out of stock|Critical|Low)$/).map((tag) => tag.textContent)
-  expect(levels).toEqual(['Out of stock', 'Out of stock', 'Critical', 'Critical', 'Low', 'Low'])
-})
-
-test('a purchasing officer goes from an alert straight to a filled-in order', async () => {
+test('a purchasing officer is sent straight to an order for everything that ran low', async () => {
   const user = await renderApp('/today', 'PURCHASING')
-  const row = await screen.findByRole('row', { name: /Labneh/ })
-  await user.click(within(row).getByRole('link', { name: 'Order Labneh 500 g' }))
-  expect(await screen.findByLabelText('Product 1')).toHaveDisplayValue(/Labneh/)
-  expect(screen.getByLabelText('Quantity 1')).toHaveValue('28')
+  const task = await taskNamed(/Order \d products/)
+  await user.click(within(task).getByRole('link', { name: 'Write the order' }))
+  expect(await screen.findByLabelText('Product 1')).not.toHaveValue('')
+  expect(screen.getByLabelText('Product 2')).not.toHaveValue('')
 })
 
-test('a clerk sees expected deliveries but no sales figures', async () => {
+test('products that are already on order are not asked for again', async () => {
+  const user = await renderApp('/today', 'PURCHASING')
+  const task = await taskNamed(/Order \d products/)
+  // Tomato paste is on PO-1005 and labneh is on PO-1006.
+  expect(task).not.toHaveTextContent('Tomato paste')
+  expect(task).not.toHaveTextContent('Labneh')
+  await user.click(within(task).getByRole('link'))
+  expect(await screen.findByLabelText('Product 1')).toBeInTheDocument()
+})
+
+test('a clerk sees the delivery that is due today and no sales figures', async () => {
   await renderApp('/today', 'INVENTORY')
-  expect(await screen.findByRole('link', { name: 'PO-1005' })).toBeInTheDocument()
+  const task = await taskNamed(/Receive PO-1005 from Barada Foods Trading/)
+  expect(task).toHaveTextContent('due today')
   expect(screen.queryByText('Sales today')).toBeNull()
-  expect(screen.queryByRole('link', { name: /^Order / })).toBeNull()
 })
 
-test('when everything is in stock the page says so', async () => {
+test('when nothing is left to do the page says so', async () => {
   db.products.forEach((product) => (product.currentStock = 500))
+  db.purchases = []
   await renderApp('/today', 'INVENTORY')
-  expect(await screen.findByText('All inventory levels healthy. Zero alerts.')).toBeInTheDocument()
+  expect(await screen.findByText(/You are all caught up/)).toBeInTheDocument()
+  expect(screen.getByText(/All inventory levels healthy. Zero alerts./)).toBeInTheDocument()
 })

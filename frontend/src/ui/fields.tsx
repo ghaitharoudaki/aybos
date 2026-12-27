@@ -17,7 +17,7 @@ interface FieldInfo {
 }
 
 const INPUT_CLASSES =
-  'w-full min-h-10 rounded border border-ink-soft bg-sheet px-3 py-1.5 text-ink aria-[invalid=true]:border-2 aria-[invalid=true]:border-out [&[readonly]]:border-rail [&[readonly]]:bg-floor'
+  'w-full min-h-10 rounded-md border border-[#8a867a] bg-sheet px-3 py-1.5 text-ink aria-[invalid=true]:border-2 aria-[invalid=true]:border-out [&[readonly]]:border-rail [&[readonly]]:bg-floor'
 
 function useFieldIds({ hint, error }: FieldInfo) {
   const id = useId()
@@ -36,7 +36,7 @@ function FieldFrame(props: FieldInfo & { id: string; children: ReactNode }) {
   const { id, label, hint, error, isOptional, children } = props
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block font-semibold">
+      <label htmlFor={id} className="mb-1 block font-medium">
         {label}
         {isOptional && <span className="font-normal text-ink-soft"> (optional)</span>}
       </label>

@@ -20,8 +20,8 @@ export function DailyReportPage() {
   const { print, printout } = usePrint(
     hasSales && (
       <>
-        <p className="text-xl font-bold">{config.storeName}</p>
-        <h1 className="mb-6 text-2xl font-extrabold">Daily report, {formatDay(day)}</h1>
+        <p className="text-xl font-semibold">{config.storeName}</p>
+        <h1 className="mb-6 text-2xl font-semibold">Daily report, {formatDay(day)}</h1>
         <ReportFigures report={report.data} />
       </>
     ),
@@ -49,7 +49,7 @@ export function DailyReportPage() {
         {report.isPending && <PageLoading />}
         {report.isError && <PageError error={report.error} onReload={() => report.refetch()} />}
         {report.isSuccess && !hasSales && (
-          <p className="rounded-md bg-sheet px-6 py-12 text-center">
+          <p className="panel px-6 py-12 text-center">
             No sales activity recorded for {formatDay(day)}. Choose another day above.
           </p>
         )}

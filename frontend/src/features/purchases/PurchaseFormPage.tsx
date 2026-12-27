@@ -70,21 +70,22 @@ function OrderFormLoader({ draft }: { draft?: PurchaseOrder }) {
     )
   }
 
-  const idFromAlert = searchParams.get('product')
-  const productFromAlert = products.data.find((product) => product.id === idFromAlert)
+  // A link such as /purchases/new?product=a&product=b starts the order with those products.
+  const wantedIds = searchParams.getAll('product')
+  const wantedProducts = products.data.filter((product) => wantedIds.includes(product.id))
   return (
     <OrderForm
       draft={draft}
       suppliers={suppliers.data}
       products={products.data}
-      firstLines={findFirstLines(draft, productFromAlert)}
+      firstLines={findFirstLines(wantedProducts, draft)}
     />
   )
 }
 
-function findFirstLines(draft?: PurchaseOrder, productFromAlert?: Product): OrderLine[] {
+function findFirstLines(wantedProducts: Product[], draft?: PurchaseOrder): OrderLine[] {
   if (draft) return draft.items.map(lineFromItem)
-  if (productFromAlert) return [lineForRestocking(productFromAlert)]
+  if (wantedProducts.length > 0) return wantedProducts.map(lineForRestocking)
   return [emptyLine()]
 }
 
@@ -159,7 +160,7 @@ function OrderForm({ draft, suppliers, products, firstLines }: OrderFormProps) {
         title={draft ? `Edit ${draft.id}` : 'New purchase order'}
         backTo={{ path: '/purchases', label: 'Purchase orders' }}
       />
-      <form noValidate onSubmit={submit} className="max-w-5xl space-y-6 rounded-md bg-sheet p-5">
+      <form noValidate onSubmit={submit} className="max-w-5xl space-y-6 panel p-5">
         {form.formError && <Notice tone="error">{form.formError}</Notice>}
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <SelectField label="Supplier" {...form.field('supplierId')}>
@@ -178,7 +179,7 @@ function OrderForm({ draft, suppliers, products, firstLines }: OrderFormProps) {
           />
         </div>
         <section>
-          <h2 className="text-lg font-bold">Products</h2>
+          <h2 className="text-lg font-semibold">Products</h2>
           <OrderLinesEditor
             lines={lines}
             products={products}
@@ -189,7 +190,7 @@ function OrderForm({ draft, suppliers, products, firstLines }: OrderFormProps) {
         <div className="flex flex-wrap items-center justify-end gap-3 border-t-2 border-ink pt-4">
           <p className="me-auto text-lg">
             Total {config.currency}{' '}
-            <strong className="text-2xl font-extrabold">{formatMoney(totalCost(lines))}</strong>
+            <strong className="text-2xl font-semibold">{formatMoney(totalCost(lines))}</strong>
           </p>
           <Button type="submit" value="draft" isBusy={form.isSubmitting}>
             Save draft

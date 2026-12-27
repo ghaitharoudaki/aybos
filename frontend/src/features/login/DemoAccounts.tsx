@@ -28,7 +28,7 @@ export function DemoAccounts() {
 
   return (
     <section className="mt-8">
-      <h2 className="font-bold">Try it with demo data</h2>
+      <h2 className="font-semibold">Try it with demo data</h2>
       <p className="mb-3 text-sm text-ink-soft">
         No backend is connected. Everything resets when you close the tab.
       </p>

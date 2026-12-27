@@ -7,8 +7,8 @@ import { OrderItemsTable } from './OrderItemsTable'
 export function OrderPaper({ order }: { order: PurchaseOrder }) {
   return (
     <div className="bg-white text-black">
-      <p className="text-xl font-bold">{config.storeName}</p>
-      <h1 className="mt-6 text-2xl font-extrabold">Purchase order {order.id}</h1>
+      <p className="text-xl font-semibold">{config.storeName}</p>
+      <h1 className="mt-6 text-2xl font-semibold">Purchase order {order.id}</h1>
       <p>To: {order.supplierName}</p>
       <p>Ordered: {formatDateTime(order.createdAt)}</p>
       <p className="mb-6">Please deliver on: {formatDay(order.expectedDate)}</p>

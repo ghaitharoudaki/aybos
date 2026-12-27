@@ -82,14 +82,14 @@ function DeliveryForm({ order }: { order: PurchaseOrder }) {
   const hasExtraUnits = overDeliveredItems.length > 0
 
   return (
-    <form noValidate onSubmit={form.submit} className="max-w-3xl space-y-5 rounded-md bg-sheet p-5">
+    <form noValidate onSubmit={form.submit} className="max-w-3xl space-y-5 panel p-5">
       {form.formError && <Notice tone="error">{form.formError}</Notice>}
       <p>Count the goods and enter what really arrived, not what the delivery note says.</p>
       <ul className="divide-y divide-rail">
         {order.items.map((item) => (
           <li key={item.productId} className="grid items-start gap-3 py-4 sm:grid-cols-[1fr_16rem]">
             <div>
-              <p className="text-lg font-bold">{item.productName}</p>
+              <p className="text-lg font-semibold">{item.productName}</p>
               <p className="text-ink-soft">
                 {item.qty} ordered
                 {item.receivedQty > 0 && `, ${item.receivedQty} already received`}

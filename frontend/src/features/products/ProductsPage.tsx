@@ -57,17 +57,17 @@ export function ProductsPage() {
         </>
       ),
     },
-    { header: 'Barcode', hideBelow: 'lg', cell: (product) => product.barcode },
+    { header: 'Barcode', hideBelow: '2xl', cell: (product) => product.barcode },
     {
       header: 'Category',
-      hideBelow: 'lg',
+      hideBelow: 'xl',
       sortBy: (product) => product.categoryName,
       cell: (product) => product.categoryName,
     },
     {
       header: 'Cost',
       isNumber: true,
-      hideBelow: 'lg',
+      hideBelow: 'xl',
       sortBy: (product) => product.costPrice,
       cell: (product) => formatMoney(product.costPrice),
     },

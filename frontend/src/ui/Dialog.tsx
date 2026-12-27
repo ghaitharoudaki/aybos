@@ -60,10 +60,10 @@ export function Dialog(props: DialogProps) {
           requestClose()
         }
       }}
-      className={`m-auto w-full ${isWide ? 'max-w-3xl' : 'max-w-lg'} rounded-md bg-sheet p-0 text-ink shadow-2xl backdrop:bg-ink/50 max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none`}
+      className={`m-auto w-full ${isWide ? 'max-w-3xl' : 'max-w-lg'} rounded-xl border border-rail bg-sheet p-0 text-ink shadow-2xl backdrop:bg-ink/40 max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none`}
     >
       <header className="flex items-start justify-between gap-4 border-b border-rail px-5 py-3">
-        <h2 id={titleId} className="text-lg font-bold">
+        <h2 id={titleId} className="text-lg font-semibold">
           {title}
         </h2>
         <Button look="quiet" onClick={requestClose}>

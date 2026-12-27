@@ -151,6 +151,8 @@ export interface StockAlert {
   reorderLevel: number
   costPrice: number
   level: AlertLevel
+  /** Units sold in the last 28 days, divided by 28. */
+  soldPerDay: number
 }
 
 export interface DailyReport {

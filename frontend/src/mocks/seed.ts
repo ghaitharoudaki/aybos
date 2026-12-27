@@ -10,6 +10,7 @@ import type {
   Role,
   StockMovement,
   Supplier,
+  TenderType,
   User,
 } from '@/api/types'
 import { config } from '@/config'
@@ -97,26 +98,24 @@ const supplierRows: [name: string, contact: string, terms: Supplier['paymentTerm
   ['Clean Home Supplies', 'Fadi Issa', 'NET30'],
 ]
 
-/** What was sold, as [days ago, hour, minute, tender, [sku, quantity], ...]. */
-type SaleRow = [number, number, number, 'CASH' | 'CARD', ...[string, number][]]
+/** Sales of this morning, as [minutes after midnight, tender, [sku, quantity], ...]. */
+type SaleRow = [minute: number, tenderType: TenderType, ...sold: [sku: string, qty: number][]]
 
-const saleRows: SaleRow[] = [
-  [1, 9, 12, 'CASH', ['BAK-001', 2], ['DAI-001', 2], ['DAI-005', 1]],
-  [1, 11, 40, 'CARD', ['PAN-001', 3], ['PAN-002', 2], ['PAN-004', 2], ['DRI-003', 1]],
-  [1, 14, 5, 'CASH', ['DRI-001', 6], ['FRU-003', 2]],
-  [1, 17, 55, 'CASH', ['DAI-004', 3], ['BAK-002', 4], ['FRU-001', 2], ['FRU-002', 2]],
-  [1, 19, 21, 'CARD', ['PAN-003', 1], ['HOU-002', 1], ['HOU-003', 3]],
-  [0, 0, 1, 'CASH', ['BAK-001', 3], ['DAI-002', 2], ['FRU-001', 1]],
-  [0, 0, 2, 'CARD', ['PAN-003', 2], ['PAN-001', 2], ['DAI-003', 1]],
-  [0, 0, 3, 'CASH', ['DRI-001', 4], ['DRI-004', 1], ['BAK-003', 1]],
-  [0, 0, 4, 'CASH', ['DAI-005', 1], ['DAI-001', 3], ['BAK-001', 2]],
-  [0, 0, 5, 'CARD', ['HOU-002', 1], ['HOU-001', 1], ['PAN-002', 1]],
+const salesToday: SaleRow[] = [
+  [1, 'CASH', ['BAK-001', 3], ['DAI-002', 2], ['FRU-001', 1]],
+  [2, 'CARD', ['PAN-003', 2], ['PAN-001', 2], ['DAI-003', 1]],
+  [3, 'CASH', ['DRI-001', 4], ['DRI-004', 1], ['BAK-003', 1]],
+  [4, 'CASH', ['DAI-005', 1], ['DAI-001', 3], ['BAK-001', 2]],
+  [5, 'CARD', ['HOU-002', 1], ['HOU-001', 1], ['PAN-002', 1]],
 ]
+
+const DAYS_OF_HISTORY = 27
+const SALES_PER_DAY = 6
 
 export function createSeed(): Database {
   const categories = categoryNames.map((name, index) => ({ id: `cat-${index + 1}`, name }))
   const products = productRows.map((row, index) => createProduct(row, index, categories))
-  const receipts = saleRows.map((row, index) => createReceipt(row, index, products))
+  const receipts = createReceipts(products)
   const suppliers = supplierRows.map(createSupplier)
 
   return {
@@ -173,25 +172,61 @@ function createProduct(row: ProductRow, index: number, categories: Category[]): 
   }
 }
 
-function createReceipt(row: SaleRow, index: number, products: Product[]): Receipt {
-  const [daysAgo, hour, minute, tenderType, ...sold] = row
+/** Four weeks of sales, oldest first, ending with this morning. */
+function createReceipts(products: Product[]): Receipt[] {
+  const receipts: Receipt[] = []
+  for (let daysAgo = DAYS_OF_HISTORY; daysAgo >= 1; daysAgo--) {
+    receipts.push(...createPastDay(daysAgo, products))
+  }
+  for (const [minute, tenderType, ...sold] of salesToday) {
+    const items = sold.map(([sku, qty]) => {
+      return { product: products.find((product) => product.sku === sku)!, qty }
+    })
+    receipts.push(createReceipt(timeOfDay(0, 0, minute), tenderType, items))
+  }
+  return receipts.map((receipt, index) => ({ ...receipt, receiptId: `R-${4001 + index}` }))
+}
+
+/** Spreads a day's sales over a few receipts. The same day always looks the same. */
+function createPastDay(daysAgo: number, products: Product[]): Receipt[] {
+  const baskets: SoldItem[][] = Array.from({ length: SALES_PER_DAY }, () => [])
+  products.forEach((product, index) => {
+    // Popular products have a high reorder level, and some days are busier than others.
+    const usualUnits = product.reorderLevel / 6
+    const busyness = 0.6 + ((index * 7 + daysAgo * 5) % 9) / 10
+    const qty = Math.round(usualUnits * busyness)
+    if (qty > 0) baskets[(index + daysAgo) % SALES_PER_DAY]!.push({ product, qty })
+  })
+  return baskets
+    .filter((items) => items.length > 0)
+    .map((items, index) => {
+      const tenderType = (index + daysAgo) % 3 === 0 ? 'CARD' : 'CASH'
+      return createReceipt(timeOfDay(daysAgo, 9 + index * 2, 20), tenderType, items)
+    })
+}
+
+function timeOfDay(daysAgo: number, hour: number, minute: number): Date {
   const time = daysFromToday(-daysAgo)
   time.setHours(hour, minute, 0, 0)
+  return time
+}
 
-  const items = sold.map(([sku, qty]) => {
-    const product = products.find((candidate) => candidate.sku === sku)!
-    return {
-      productId: product.id,
-      name: product.name,
-      qty,
-      unitPrice: product.sellingPrice,
-      lineTotal: times(product.sellingPrice, qty),
-    }
-  })
+interface SoldItem {
+  product: Product
+  qty: number
+}
+
+function createReceipt(time: Date, tenderType: TenderType, sold: SoldItem[]): Receipt {
+  const items = sold.map(({ product, qty }) => ({
+    productId: product.id,
+    name: product.name,
+    qty,
+    unitPrice: product.sellingPrice,
+    lineTotal: times(product.sellingPrice, qty),
+  }))
   const totals = addTax(sum(items.map((item) => item.lineTotal)), config.taxRate)
-
   return {
-    receiptId: `R-${4001 + index}`,
+    receiptId: '',
     createdAt: time.toISOString(),
     cashierName: 'Omar Nasser',
     items,
@@ -216,46 +251,62 @@ function createSupplier(row: (typeof supplierRows)[number], index: number): Supp
   }
 }
 
-/** Rebuilds a product's history backwards from today's stock, so the ledger always adds up. */
+/**
+ * Rebuilds a product's history so that it ends exactly at today's stock: each week starts with a
+ * delivery of what was sold during that week.
+ */
 function createLedger(product: Product, receipts: Receipt[]): StockMovement[] {
-  const sales = receipts.flatMap((receipt) =>
-    receipt.items
-      .filter((item) => item.productId === product.id)
-      .map((item) => ({ receipt, qty: item.qty })),
-  )
-  const unitsSold = sales.reduce((total, sale) => total + sale.qty, 0)
+  const ledger: StockMovement[] = []
+  let balance = product.currentStock
 
-  let balance = product.currentStock + unitsSold
-  const deliveryTime = daysFromToday(-3)
-  deliveryTime.setHours(8, 30, 0, 0)
-
-  const ledger: StockMovement[] = [
-    {
-      id: `move-${product.id}-0`,
-      productId: product.id,
-      type: 'PURCHASE_RECEIPT',
-      quantityDelta: balance,
-      balanceAfter: balance,
-      referenceId: 'GRN-2001',
-      note: null,
-      userName: 'Lina Khoury',
-      createdAt: deliveryTime.toISOString(),
-    },
-  ]
-  sales.forEach((sale, index) => {
-    balance -= sale.qty
+  function add(
+    entry: Pick<StockMovement, 'type' | 'quantityDelta' | 'referenceId' | 'userName'>,
+    time: string,
+  ) {
+    balance += entry.quantityDelta
     ledger.push({
-      id: `move-${product.id}-${index + 1}`,
+      ...entry,
+      id: `move-${product.id}-${ledger.length}`,
       productId: product.id,
-      type: 'SALE',
-      quantityDelta: -sale.qty,
       balanceAfter: balance,
-      referenceId: sale.receipt.receiptId,
       note: null,
-      userName: sale.receipt.cashierName,
-      createdAt: sale.receipt.createdAt,
+      createdAt: time,
     })
-  })
+  }
+
+  for (let week = 4; week >= 1; week--) {
+    const weekStart = timeOfDay(week * 7, 7, 30).toISOString()
+    const weekEnd = timeOfDay((week - 1) * 7, 7, 30).toISOString()
+    const isLastWeek = week === 1
+    const sales = receipts
+      .filter((receipt) => receipt.createdAt >= weekStart)
+      .filter((receipt) => isLastWeek || receipt.createdAt < weekEnd)
+      .flatMap((receipt) => receipt.items.map((item) => ({ receipt, item })))
+      .filter((sale) => sale.item.productId === product.id)
+
+    const unitsSold = sales.reduce((total, sale) => total + sale.item.qty, 0)
+    if (unitsSold === 0) continue
+    add(
+      {
+        type: 'PURCHASE_RECEIPT',
+        quantityDelta: unitsSold,
+        referenceId: `GRN-${2005 - week}`,
+        userName: 'Lina Khoury',
+      },
+      weekStart,
+    )
+    for (const { receipt, item } of sales) {
+      add(
+        {
+          type: 'SALE',
+          quantityDelta: -item.qty,
+          referenceId: receipt.receiptId,
+          userName: receipt.cashierName,
+        },
+        receipt.createdAt,
+      )
+    }
+  }
   return ledger
 }
 

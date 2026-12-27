@@ -92,7 +92,7 @@ export function PaymentDialog({ cart, onPaid, onOutOfStock, onClose }: PaymentDi
       >
         <p className="flex items-baseline justify-between">
           <span className="text-lg">Total to pay</span>
-          <span className="text-4xl font-extrabold">
+          <span className="text-4xl font-semibold">
             {formatMoney(total)} <span className="text-lg font-semibold">{config.currency}</span>
           </span>
         </p>
@@ -107,7 +107,7 @@ export function PaymentDialog({ cart, onPaid, onOutOfStock, onClose }: PaymentDi
                 label="Cash received"
                 inputMode="decimal"
                 data-first-focus
-                className="text-xl font-bold"
+                className="text-xl font-semibold"
                 value={cashText}
                 error={cashError}
                 onChange={(event) => {

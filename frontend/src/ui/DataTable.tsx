@@ -17,7 +17,7 @@ export interface Column<Row> {
   /** Makes the column sortable by this value. */
   sortBy?: (row: Row) => string | number
   /** Less important columns give way on small screens. */
-  hideBelow?: 'sm' | 'lg'
+  hideBelow?: 'sm' | 'xl' | '2xl'
 }
 
 interface DataTableProps<Row> {
@@ -60,11 +60,11 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     )
   }
   if (totalCount === 0) {
-    return <div className="rounded-md bg-sheet px-6 py-12 text-center">{props.emptyMessage}</div>
+    return <div className="panel px-6 py-12 text-center">{props.emptyMessage}</div>
   }
   if (rows.length === 0) {
     return (
-      <div className="space-y-4 rounded-md bg-sheet px-6 py-12 text-center">
+      <div className="space-y-4 panel px-6 py-12 text-center">
         <p role="status">
           No {singular(noun)} matches these filters. There are {totalCount} in total.
         </p>
@@ -85,10 +85,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   }
 
   return (
-    <div className="rounded-md bg-sheet">
+    <div className="panel">
       <table className="w-full">
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b-2 border-ink text-sm">
+        <thead className="border-b border-rail text-sm text-ink-soft">
           <tr>
             {columns.map((column) => (
               <HeaderCell
@@ -104,7 +104,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           {visibleRows.map((row) => (
             <tr key={rowKey(row)} className="border-b border-rail hover:bg-floor/60">
               {columns.map((column) => (
-                <td key={column.header} className={`px-4 py-2.5 ${columnClasses(column)}`}>
+                <td key={column.header} className={`px-3 py-2.5 sm:px-4 ${columnClasses(column)}`}>
                   {column.cell(row)}
                 </td>
               ))}
@@ -141,13 +141,13 @@ function HeaderCell<Row>({ column, sorting, onSort }: HeaderCellProps<Row>) {
     <th
       scope="col"
       aria-sort={isSorted ? direction : undefined}
-      className={`px-4 py-2 ${columnClasses(column)}`}
+      className={`px-3 py-2 sm:px-4 ${columnClasses(column)}`}
     >
       {column.sortBy ? (
         <button
           type="button"
           onClick={onSort}
-          className="font-bold underline-offset-4 hover:underline"
+          className="font-semibold underline-offset-4 hover:underline"
         >
           {column.header}
           {isSorted && <span aria-hidden> {sorting.isDescending ? '▼' : '▲'}</span>}
@@ -161,8 +161,9 @@ function HeaderCell<Row>({ column, sorting, onSort }: HeaderCellProps<Row>) {
 
 function columnClasses<Row>({ isNumber, hideBelow }: Column<Row>): string {
   const alignment = isNumber ? 'text-end' : 'text-start'
-  if (hideBelow === 'lg') return `${alignment} max-lg:hidden`
   if (hideBelow === 'sm') return `${alignment} max-sm:hidden`
+  if (hideBelow === 'xl') return `${alignment} max-xl:hidden`
+  if (hideBelow === '2xl') return `${alignment} max-2xl:hidden`
   return alignment
 }
 
@@ -183,7 +184,7 @@ function singular(noun: string): string {
 
 function TableSkeleton({ columnCount }: { columnCount: number }) {
   return (
-    <div role="status" aria-label="Loading" className="rounded-md bg-sheet p-4">
+    <div role="status" aria-label="Loading" className="panel p-4">
       {Array.from({ length: 8 }, (_, row) => (
         <div key={row} className="flex gap-6 py-3">
           {Array.from({ length: columnCount }, (_, column) => (

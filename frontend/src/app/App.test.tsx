@@ -4,18 +4,22 @@ import { DEMO_PASSWORD } from '@/mocks/seed'
 import { renderApp } from '@/test/renderApp'
 import { server } from '@/test/server'
 
-test('a cashier signs in, lands on the checkout and sees nothing else in the menu', async () => {
+test('a cashier signs in, lands on the checkout and has no menu to other pages', async () => {
   const user = await renderApp('/')
   await user.type(await screen.findByLabelText('Username'), 'cashier')
   await user.type(screen.getByLabelText('Password'), `${DEMO_PASSWORD}{Enter}`)
 
   expect(await screen.findByRole('heading', { name: 'Checkout' })).toBeInTheDocument()
-  const menu = screen.getByRole('navigation', { name: 'Main' })
-  expect(
-    within(menu)
-      .getAllByRole('link')
-      .map((link) => link.textContent),
-  ).toEqual(['Checkout'])
+  expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+})
+
+test('a purchasing officer only sees the pages of that role', async () => {
+  await renderApp('/today', 'PURCHASING')
+  const menu = await screen.findByRole('navigation', { name: 'Main' })
+  const pages = within(menu)
+    .getAllByRole('link')
+    .map((link) => link.textContent)
+  expect(pages).toEqual(['Today', 'Products', 'Purchase orders', 'Suppliers'])
 })
 
 test('a wrong password explains itself and keeps the username', async () => {

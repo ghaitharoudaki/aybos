@@ -105,3 +105,40 @@ test('a low-stock product can be carried straight into a new order', async () =>
   await renderApp('/purchases/new?product=product-7', 'PURCHASING')
   await waitFor(() => expect(screen.getByLabelText('Product 1')).toHaveDisplayValue(/Labneh/))
 })
+
+test('several products from the worklist go into one order', async () => {
+  const user = await renderApp('/purchases', 'PURCHASING')
+  await user.click(await screen.findByRole('checkbox', { name: 'Order Bananas 1 kg' }))
+  await user.click(screen.getByRole('checkbox', { name: /Order Sesame rings/ }))
+  await user.click(screen.getByRole('link', { name: 'Write order for 2 products' }))
+  expect(await screen.findByLabelText('Product 2')).not.toHaveValue('')
+  expect(screen.queryByLabelText('Product 3')).toBeNull()
+})
+
+test('the worklist shows what is already coming instead of a new order', async () => {
+  await renderApp('/purchases', 'PURCHASING')
+  const worklist = await screen.findByRole('region', { name: 'Reorder worklist' })
+  const paste = await within(worklist).findByRole('listitem', { name: 'Tomato paste 430 g' })
+  expect(paste).toHaveTextContent('48 on the way')
+  expect(within(paste).queryByRole('checkbox')).toBeNull()
+  const labneh = within(worklist).getByRole('listitem', { name: 'Labneh 500 g' })
+  expect(labneh).toHaveTextContent('30 waiting for approval')
+})
+
+test('the manager can approve from the overview, with the checks in view', async () => {
+  const user = await renderApp('/purchases', 'MANAGER')
+  const preview = await screen.findByRole('region', { name: 'Waiting for approval' })
+  expect(await within(preview).findByText('Usual prices')).toBeInTheDocument()
+  expect(preview).toHaveTextContent('Ghouta Dairy Farms gets nothing until you approve')
+  await user.click(within(preview).getByRole('button', { name: 'Approve order' }))
+  await user.click(
+    within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Approve order' }),
+  )
+  await waitFor(() => expect(order('PO-1006').status).toBe('ISSUED'))
+})
+
+test('an unusual price is pointed out before approval', async () => {
+  order('PO-1006').items[0]!.unitCost = 200
+  await renderApp('/purchases', 'MANAGER')
+  expect(await screen.findByText('1 price above usual')).toBeInTheDocument()
+})

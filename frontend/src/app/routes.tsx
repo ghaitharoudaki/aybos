@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { CheckoutPage } from '@/features/checkout/CheckoutPage'
 import { InventoryPage } from '@/features/inventory/InventoryPage'
-import { LedgerPage } from '@/features/inventory/LedgerPage'
 import { ProductsPage } from '@/features/products/ProductsPage'
 import { PurchaseFormPage } from '@/features/purchases/PurchaseFormPage'
 import { PurchasePage } from '@/features/purchases/PurchasePage'
@@ -22,8 +21,7 @@ const pages: [path: string, needs: Action, page: ReactNode][] = [
   ['today', 'today.view', <TodayPage />],
   ['checkout', 'checkout.use', <CheckoutPage />],
   ['products', 'product.view', <ProductsPage />],
-  ['inventory', 'stock.view', <InventoryPage />],
-  ['inventory/:productId', 'stock.view', <LedgerPage />],
+  ['inventory/:productId?', 'stock.view', <InventoryPage />],
   ['purchases', 'purchase.view', <PurchasesPage />],
   ['purchases/new', 'purchase.create', <PurchaseFormPage />],
   ['purchases/:purchaseId', 'purchase.view', <PurchasePage />],

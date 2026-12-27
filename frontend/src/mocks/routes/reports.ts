@@ -1,13 +1,25 @@
 // Module 7: low-stock alerts and the daily report (UC-12, UC-13).
 
 import type { DailyReport, Receipt, StockAlert } from '@/api/types'
-import { toDateText } from '@/domain/dates'
+import { daysFromToday, toDateText } from '@/domain/dates'
 import { sum } from '@/domain/money'
 import { stockLevel } from '@/domain/stock'
 import { db } from '../db'
 import { route } from '../route'
 
+/** Four whole weeks, so that busy and quiet weekdays count equally. */
+const AVERAGE_OVER_DAYS = 28
+
 const URGENCY = { OUT_OF_STOCK: 0, CRITICAL: 1, LOW: 2 }
+
+function averageSoldPerDay(productId: string): number {
+  const firstDay = daysFromToday(-AVERAGE_OVER_DAYS).toISOString()
+  const unitsSold = db.movements
+    .filter((movement) => movement.productId === productId && movement.type === 'SALE')
+    .filter((movement) => movement.createdAt >= firstDay)
+    .reduce((total, sale) => total - sale.quantityDelta, 0)
+  return Math.round((unitsSold / AVERAGE_OVER_DAYS) * 10) / 10
+}
 
 function lowStockAlerts(): StockAlert[] {
   const alerts: StockAlert[] = []
@@ -23,6 +35,7 @@ function lowStockAlerts(): StockAlert[] {
       reorderLevel,
       costPrice,
       level,
+      soldPerDay: averageSoldPerDay(id),
     })
   }
   return alerts.sort((a, b) => URGENCY[a.level] - URGENCY[b.level])

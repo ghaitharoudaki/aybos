@@ -63,10 +63,13 @@ export function SuppliersPage() {
       header: 'Contact',
       cell: (supplier) => (
         <>
-          <a href={`tel:${supplier.phone}`} dir="ltr" className="block text-berry underline">
+          <a href={`tel:${supplier.phone}`} dir="ltr" className="text-link block w-fit py-0.5">
             {supplier.phone}
           </a>
-          <a href={`mailto:${supplier.email}`} className="text-berry underline max-sm:hidden">
+          <a
+            href={`mailto:${supplier.email}`}
+            className="text-link inline-block py-0.5 max-sm:hidden"
+          >
             {supplier.email}
           </a>
         </>
@@ -74,10 +77,10 @@ export function SuppliersPage() {
     },
     {
       header: 'Payment',
-      hideBelow: 'lg',
+      hideBelow: 'xl',
       cell: (supplier) => PAYMENT_TERMS[supplier.paymentTerms],
     },
-    { header: 'Orders', isNumber: true, hideBelow: 'lg', cell: countOrders },
+    { header: 'Orders', isNumber: true, hideBelow: 'xl', cell: countOrders },
     {
       header: 'Status',
       hideBelow: 'sm',

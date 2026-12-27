@@ -150,7 +150,7 @@ export function CheckoutPage() {
         {lastScanned && `${lastScanned.name}, ${formatMoney(lastScanned.sellingPrice)}`}
       </p>
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
-        <section className="rounded-md bg-sheet pb-4">
+        <section className="panel pb-4">
           <div className="space-y-3 p-4">
             <form onSubmit={submitTypedCode}>
               <TextField
@@ -164,7 +164,7 @@ export function CheckoutPage() {
           </div>
           {isEmpty ? (
             <div className="px-4 py-14 text-center">
-              <p className="text-lg font-bold">Ready for the next customer</p>
+              <p className="text-lg font-semibold">Ready for the next customer</p>
               <p className="text-ink-soft">Scan the first product to start the sale.</p>
             </div>
           ) : (
@@ -193,14 +193,14 @@ export function CheckoutPage() {
               sku={lastScanned.sku}
             />
           )}
-          <div className="rounded-md bg-sheet p-5">
+          <div className="panel p-5">
             <dl className="space-y-1">
               <TotalRow label="Items">{totals.units}</TotalRow>
               <TotalRow label="Subtotal">{formatMoney(totals.subtotal)}</TotalRow>
               <TotalRow label={`Tax ${config.taxRate * 100}%`}>{formatMoney(totals.tax)}</TotalRow>
               <div className="flex items-baseline justify-between border-t-2 border-ink pt-2">
-                <dt className="text-lg font-bold">Total {config.currency}</dt>
-                <dd className="text-4xl font-extrabold">{formatMoney(totals.total)}</dd>
+                <dt className="text-lg font-semibold">Total {config.currency}</dt>
+                <dd className="text-4xl font-semibold">{formatMoney(totals.total)}</dd>
               </div>
             </dl>
             <Button

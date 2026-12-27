@@ -9,7 +9,7 @@ import { useUser } from './session'
 function MessagePage(props: { title: string; children: ReactNode; action: ReactNode }) {
   return (
     <div className="max-w-xl py-10">
-      <h1 className="text-2xl font-bold">{props.title}</h1>
+      <h1 className="text-2xl font-semibold">{props.title}</h1>
       <p className="mb-6 mt-2">{props.children}</p>
       {props.action}
     </div>
