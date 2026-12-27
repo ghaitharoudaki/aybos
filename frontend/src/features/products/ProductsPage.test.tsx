@@ -25,6 +25,7 @@ const butter = {
   'Cost price': '90',
   'Selling price': '120',
   'Reorder level': '10',
+  'Tax rate in %': '5',
 }
 
 test('a clerk registers a product and finds it in the list', async () => {
@@ -124,4 +125,16 @@ test('a manager adds a category', async () => {
   await user.click(screen.getByRole('button', { name: 'Categories' }))
   await user.type(screen.getByLabelText('New category'), 'Frozen{Enter}')
   expect(await screen.findByDisplayValue('Frozen')).toBeInTheDocument()
+})
+
+test('the tax rate has to be entered, and 0 is a valid answer', async () => {
+  const user = await renderApp('/products', 'INVENTORY')
+  const dialog = await fillNewProduct(user, { ...butter, 'Tax rate in %': ' ' })
+  await user.click(within(dialog).getByRole('button', { name: 'Save product' }))
+  expect(within(dialog).getByText(/Enter the tax rate/)).toBeInTheDocument()
+
+  await user.type(within(dialog).getByLabelText('Tax rate in %'), '0')
+  await user.click(within(dialog).getByRole('button', { name: 'Save product' }))
+  expect(await screen.findByRole('row', { name: /Butter 200 g/ })).toBeInTheDocument()
+  expect(db.products.at(-1)).toMatchObject({ name: 'Butter 200 g', taxRate: 0 })
 })

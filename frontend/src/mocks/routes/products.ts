@@ -95,6 +95,7 @@ export const productRoutes = [
       categoryId: body.categoryId,
       costPrice: body.costPrice,
       sellingPrice: body.sellingPrice,
+      taxRate: body.taxRate,
       reorderLevel: body.reorderLevel,
       categoryName: categoryName(body.categoryId),
       currentStock: 0,

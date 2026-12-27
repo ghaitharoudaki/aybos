@@ -44,6 +44,7 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
       categoryId: product?.categoryId ?? '',
       costPrice: product ? String(product.costPrice) : '',
       sellingPrice: product ? String(product.sellingPrice) : '',
+      taxRate: product ? String(product.taxRate) : '',
       reorderLevel: product ? String(product.reorderLevel) : '',
     },
     validate: (values) => ({
@@ -59,6 +60,7 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
         (isBelowCost(values.sellingPrice, values.costPrice)
           ? findBelowCostProblem(values.costPrice, isManager, isLossConfirmed)
           : undefined),
+      taxRate: findTaxRateProblem(values.taxRate),
       reorderLevel:
         parseUnits(values.reorderLevel) === null
           ? 'Enter a whole number, for example 20.'
@@ -71,6 +73,7 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
         barcode: values.barcode.trim(),
         categoryId: values.categoryId,
         costPrice: parseAmount(values.costPrice)!,
+        taxRate: parseAmount(values.taxRate)!,
         reorderLevel: parseUnits(values.reorderLevel)!,
       }
       if (product) {
@@ -135,6 +138,12 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
             {...form.field('sellingPrice')}
           />
           <TextField
+            label="Tax rate in %"
+            hint="Added to the price at the till. Enter 0 for no tax."
+            inputMode="decimal"
+            {...form.field('taxRate')}
+          />
+          <TextField
             label="Reorder level"
             hint="You get an alert when stock falls to this number."
             inputMode="numeric"
@@ -157,6 +166,12 @@ export function ProductDialog({ product, onArchive, onClose }: ProductDialogProp
       </form>
     </Dialog>
   )
+}
+
+function findTaxRateProblem(text: string): string | undefined {
+  const taxRate = parseAmount(text)
+  const isUsable = taxRate !== null && taxRate <= 100
+  return isUsable ? undefined : 'Enter the tax rate from 0 to 100, for example 5.'
 }
 
 function sellingPriceHint(isManager: boolean): string {

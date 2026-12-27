@@ -13,11 +13,11 @@ import type {
   TenderType,
   User,
 } from '@/api/types'
-import { config } from '@/config'
 import { checkDigit } from '@/domain/barcode'
 import { daysFromToday, toDateText } from '@/domain/dates'
-import { addTax, sum, times } from '@/domain/money'
+import { times } from '@/domain/money'
 import { orderTotal } from '@/domain/purchasing'
+import { saleTotals, taxOn } from '@/domain/tax'
 
 export const DEMO_PASSWORD = 'demo1234'
 
@@ -50,7 +50,16 @@ export function demoUserFor(role: Role): string {
   return people.find((person) => person[2] === role)![0]
 }
 
-const categoryNames = ['Bakery', 'Dairy', 'Drinks', 'Fruit and vegetables', 'Pantry', 'Household']
+/** Tax in percent. Invented for the demo, so that a basket mixes different rates. */
+const categoryTaxRates: Record<string, number> = {
+  Bakery: 0,
+  Dairy: 5,
+  Drinks: 5,
+  'Fruit and vegetables': 0,
+  Pantry: 5,
+  Household: 10,
+}
+const categoryNames = Object.keys(categoryTaxRates)
 
 type ProductRow = [
   sku: string,
@@ -166,6 +175,7 @@ function createProduct(row: ProductRow, index: number, categories: Category[]): 
     categoryName,
     costPrice,
     sellingPrice,
+    taxRate: categoryTaxRates[categoryName]!,
     reorderLevel,
     currentStock,
     status: 'ACTIVE',
@@ -217,19 +227,25 @@ interface SoldItem {
 }
 
 function createReceipt(time: Date, tenderType: TenderType, sold: SoldItem[]): Receipt {
-  const items = sold.map(({ product, qty }) => ({
-    productId: product.id,
-    name: product.name,
+  const lines = sold.map(({ product, qty }) => ({
+    product,
     qty,
-    unitPrice: product.sellingPrice,
+    taxRate: product.taxRate,
     lineTotal: times(product.sellingPrice, qty),
   }))
-  const totals = addTax(sum(items.map((item) => item.lineTotal)), config.taxRate)
+  const totals = saleTotals(lines)
   return {
     receiptId: '',
     createdAt: time.toISOString(),
     cashierName: 'Omar Nasser',
-    items,
+    items: lines.map(({ product, qty, taxRate, lineTotal }) => ({
+      productId: product.id,
+      name: product.name,
+      qty,
+      unitPrice: product.sellingPrice,
+      lineTotal,
+      taxAmount: taxOn(lineTotal, taxRate),
+    })),
     ...totals,
     tenderType,
     tenderAmount: totals.total,

@@ -11,7 +11,6 @@ export const IS_DEMO = import.meta.env.VITE_API_MODE !== 'live'
 export const config = {
   apiBase: env.VITE_API_BASE || '/api/v1',
   currency: env.VITE_CURRENCY || 'SYP',
-  taxRate: Number(env.VITE_TAX_RATE || '0.05'),
   storeName: env.VITE_STORE_NAME || 'AYBOS Supermarket',
   autoPrint: env.VITE_AUTO_PRINT === 'true',
 }

@@ -4,11 +4,12 @@
 // Prices here are only for display. Checkout sends product and quantity, never a price.
 
 import type { Product } from '@/api/types'
-import { addTax, minus, sum, times } from './money'
+import { minus, times } from './money'
+import { saleTotals } from './tax'
 
 export type ScannedProduct = Pick<
   Product,
-  'id' | 'name' | 'sku' | 'barcode' | 'sellingPrice' | 'currentStock'
+  'id' | 'name' | 'sku' | 'barcode' | 'sellingPrice' | 'taxRate' | 'currentStock'
 >
 
 export interface CartLine {
@@ -17,6 +18,8 @@ export interface CartLine {
   sku: string
   barcode: string
   unitPrice: number
+  /** In percent, for example 5. */
+  taxRate: number
   qty: number
   /** Stock on hand when the product was last looked up. */
   available: number
@@ -39,6 +42,7 @@ export function addProduct(cart: Cart, product: ScannedProduct): Cart {
     sku: product.sku,
     barcode: product.barcode,
     unitPrice: product.sellingPrice,
+    taxRate: product.taxRate,
     available: product.currentStock,
     qty: existingLine ? existingLine.qty + 1 : 1,
   }
@@ -84,10 +88,13 @@ export function lineTotal(line: CartLine): number {
   return times(line.unitPrice, line.qty)
 }
 
-export function cartTotals(cart: Cart, taxRate: number) {
-  const subtotal = sum(cart.lines.map(lineTotal))
+export function cartTotals(cart: Cart) {
+  const taxedLines = cart.lines.map((line) => ({
+    lineTotal: lineTotal(line),
+    taxRate: line.taxRate,
+  }))
   const units = cart.lines.reduce((count, line) => count + line.qty, 0)
-  return { ...addTax(subtotal, taxRate), units }
+  return { ...saleTotals(taxedLines), units }
 }
 
 /** Returns null while the cash received does not cover the total. */

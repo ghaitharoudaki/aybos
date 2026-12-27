@@ -56,7 +56,7 @@ Good places to start reading: `domain/cart.ts`, then `features/checkout/Checkout
 | Diagram                        | Code                                         |
 | ------------------------------ | -------------------------------------------- |
 | `CartEngine`                   | `src/domain/cart.ts`                         |
-| `TaxCalculator` (display only) | `addTax` in `src/domain/money.ts`            |
+| `TaxCalculator` (display only) | `src/domain/tax.ts`                          |
 | `BarcodeScannerHook`           | `src/features/checkout/useBarcodeScanner.ts` |
 
 ## Checkout keys

@@ -46,7 +46,8 @@ All colours and fonts are defined in `frontend/tailwind.config.js`.
 | Delivery over 10% | Only a manager can record it | Same reason |
 | Cashier screen | No menu | A cashier has only one page |
 | Language | English, with layouts that also work right to left | Arabic needs translated texts, not a new layout |
-| Currency and tax | Settings in `.env` | The report fixes neither |
+| Currency | A setting in `.env` | The report does not fix it |
+| Tax | A rate for each product, rounded on every line | Matches the database, so the till and the server agree to the cent |
 
 ## Checked
 

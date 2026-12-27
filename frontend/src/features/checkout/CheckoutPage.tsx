@@ -43,7 +43,7 @@ export function CheckoutPage() {
   const queryClient = useQueryClient()
   const showToast = useToast()
 
-  const totals = cartTotals(cart, config.taxRate)
+  const totals = cartTotals(cart)
   const isEmpty = cart.lines.length === 0
   const isDialogOpen = isPaying || receipt !== null
 
@@ -197,7 +197,7 @@ export function CheckoutPage() {
             <dl className="space-y-1">
               <TotalRow label="Items">{totals.units}</TotalRow>
               <TotalRow label="Subtotal">{formatMoney(totals.subtotal)}</TotalRow>
-              <TotalRow label={`Tax ${config.taxRate * 100}%`}>{formatMoney(totals.tax)}</TotalRow>
+              <TotalRow label="Tax">{formatMoney(totals.tax)}</TotalRow>
               <div className="flex items-baseline justify-between border-t-2 border-ink pt-2">
                 <dt className="text-lg font-semibold">Total {config.currency}</dt>
                 <dd className="text-4xl font-semibold">{formatMoney(totals.total)}</dd>

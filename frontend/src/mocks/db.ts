@@ -3,7 +3,9 @@
 
 import { createSeed, type Database } from './seed'
 
-const STORAGE_KEY = 'aybos.demo-data'
+// Raise the number when the shape of the demo data changes, so that a tab left open since an older
+// version starts again with fresh data.
+const STORAGE_KEY = 'aybos.demo-data.2'
 
 export let db: Database = readSaved() ?? createSeed()
 
