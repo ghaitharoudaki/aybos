@@ -1,0 +1,55 @@
+// Money is sent and shown as a number with two decimals, but every calculation happens in whole
+// cents. Computers store 0.1 inexactly, so 0.1 * 3 would otherwise give 0.30000000000000004.
+
+const displayFormat = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+export function formatMoney(amount) {
+  return displayFormat.format(amount)
+}
+
+export function times(amount, quantity) {
+  return fromCents(toCents(amount) * quantity)
+}
+
+export function minus(amount, subtracted) {
+  return fromCents(toCents(amount) - toCents(subtracted))
+}
+
+export function sum(amounts) {
+  const cents = amounts.reduce((total, amount) => total + toCents(amount), 0)
+  return fromCents(cents)
+}
+
+/** Reads an amount that a person typed. Returns null when it is not a usable amount. */
+export function parseAmount(text) {
+  const withoutSeparators = toWesternDigits(text).replace(/[\s,]/g, '')
+  const isAmount = /^\d+(\.\d{0,2})?$/.test(withoutSeparators)
+  return isAmount ? Number(withoutSeparators) : null
+}
+
+/** Reads a whole number of units. Returns null for anything else. */
+export function parseUnits(text) {
+  const digits = toWesternDigits(text).trim()
+  const isWholeNumber = /^\d{1,6}$/.test(digits)
+  return isWholeNumber ? Number(digits) : null
+}
+
+function toCents(amount) {
+  return Math.round(amount * 100)
+}
+
+function fromCents(cents) {
+  return cents / 100
+}
+
+/** Staff may type on an Arabic keyboard, so ٣٠٠ is understood as 300. */
+function toWesternDigits(text) {
+  const arabicZero = '٠'.charCodeAt(0)
+  return text
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - arabicZero))
+    .replaceAll('٫', '.')
+    .replaceAll('٬', ',')
+}
