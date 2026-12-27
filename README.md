@@ -35,7 +35,7 @@ aybos/
 
 | Member | Roles |
 |--------|-------|
-| Ghaith Samer Aroudaki ([@ghaitharoudaki](https://github.com/ghaitharoudaki)) | Team Leader, Frontend (UI) Developer, Co-Tester |
+| Ghaith Samer Aroudaki ([@ghaitharoudaki](https://github.com/ghaitharoudaki)) | Frontend (UI) Developer, QA Engineer, Co-Tester |
 | Fahed Saeed Derki ([@PinkGuyz](https://github.com/PinkGuyz)) | Backend Developer, Database Administrator, Algorithm Developer, Co-Tester |
 
 **Supervisors:** Dr. Kadan Aljoumah, Dr. Tharaa Aslan
