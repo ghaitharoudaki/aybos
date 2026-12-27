@@ -19,8 +19,9 @@ export function answerErrors(
 
 function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error
-  if (error instanceof SyntaxError && 'body' in error) {
-    return new ApiError(400, 'VALIDATION', 'The request could not be read.')
+  // Express marks requests it cannot read with a 4xx status: broken JSON, too big, bad address.
+  if (error instanceof Error && 'status' in error && Number(error.status) < 500) {
+    return new ApiError(Number(error.status), 'VALIDATION', 'The request could not be read.')
   }
   return new ApiError(
     500,

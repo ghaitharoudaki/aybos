@@ -26,6 +26,8 @@ afterEach(async () => {
   await onServer(`DROP DATABASE IF EXISTS ${databaseName} WITH (FORCE)`)
 })
 
+export const testDatabase = () => database
+
 export const jwt = new JwtProvider(JWT_SECRET)
 
 /** Direct access to the database, to look behind the API. */
