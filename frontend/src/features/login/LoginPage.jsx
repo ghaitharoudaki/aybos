@@ -12,10 +12,12 @@ import { DemoAccounts } from './DemoAccounts'
 export function LoginPage() {
   const form = useForm({
     initial: { username: '', password: '' },
-    validate: ({ username, password }) => ({
-      username: username.trim() ? undefined : 'Enter your username.',
-      password: password ? undefined : 'Enter your password.',
-    }),
+    validate: ({ username, password }) => {
+      const problems = {}
+      if (!username.trim()) problems.username = 'Enter your username.'
+      if (!password) problems.password = 'Enter your password.'
+      return problems
+    },
     onSubmit: async ({ username, password }) => startSession(await api.login(username, password)),
   })
 

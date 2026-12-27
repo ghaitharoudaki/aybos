@@ -4,8 +4,7 @@ import { ConfirmDialog } from '@/ui/Dialog'
 import { useToast } from '@/ui/toasts'
 
 /** A supplier with orders is kept, so the old orders still make sense. Others are deleted. */
-export function RemoveSupplierDialog(props) {
-  const { supplier, orderCount, onClose } = props
+export function RemoveSupplierDialog({ supplier, orderCount, onClose }) {
   const showToast = useToast()
   const removeSupplier = useSave(api.removeSupplier)
 

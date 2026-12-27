@@ -167,7 +167,7 @@ export function CheckoutPage() {
     setIsPaying(false)
     setReceipt(newReceipt)
     // Stock and sales figures on the other pages are now out of date.
-    void queryClient.invalidateQueries()
+    queryClient.invalidateQueries()
   }
 
   function handleOutOfStock(error) {

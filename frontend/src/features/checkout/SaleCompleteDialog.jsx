@@ -7,8 +7,7 @@ import { usePrint } from '@/ui/usePrint'
 import { ReceiptPaper } from './ReceiptPaper'
 
 /** Shows the change in large figures. Enter, or simply the next scan, starts the next sale. */
-export function SaleCompleteDialog(props) {
-  const { receipt, onClose } = props
+export function SaleCompleteDialog({ receipt, onClose }) {
   const paper = <ReceiptPaper receipt={receipt} />
   const { print, printout } = usePrint(paper)
 

@@ -75,10 +75,10 @@ export function barcodeBars(code) {
 /** Digits are weighted 1, 3, 1, 3 ... and the check digit rounds the sum up to a multiple of ten. */
 export function checkDigit(first12Digits) {
   let sum = 0
-  ;[...first12Digits].forEach((digit, position) => {
+  for (let position = 0; position < 12; position++) {
     const weight = position % 2 === 0 ? 1 : 3
-    sum += Number(digit) * weight
-  })
+    sum += Number(first12Digits[position]) * weight
+  }
   return (10 - (sum % 10)) % 10
 }
 

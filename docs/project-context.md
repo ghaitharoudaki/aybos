@@ -67,7 +67,7 @@ The report's Chapters 1–4 are deliberately stack-neutral. Chapters 5–6 still
 `pg` driver with parameterized SQL, zod for input, Vitest and Supertest against a real database. No Prisma: the schema is
 hand-written SQL with triggers, and its timestamps are local time, which Prisma would read as UTC. See `backend/README.md`.
 
-**Frontend (decided, 27 Dec 2026):** single-page app with React 19, TypeScript, Vite and Tailwind CSS v3, tested
+**Frontend (decided, 27 Dec 2026):** single-page app with React 19, plain JavaScript, Vite and Tailwind CSS v3, tested
 with Vitest and Testing Library. All data comes from the API. See `frontend/README.md`,
 `docs/frontend-design.md` and `docs/api-contract.md`.
 

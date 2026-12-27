@@ -105,7 +105,7 @@ function useSetAccountStatus() {
     try {
       await update.mutateAsync({ id: account.id, status })
       const result = status === 'ACTIVE' ? 'can sign in again' : 'can no longer sign in'
-      showToast(`${account.fullName} ${result}.`, () => void setStatus(account, account.status))
+      showToast(`${account.fullName} ${result}.`, () => setStatus(account, account.status))
     } catch (error) {
       showError(error)
     }

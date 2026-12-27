@@ -47,9 +47,10 @@ function RejectDialog({ order, onClose }) {
   const reject = useSave((reason) => api.rejectPurchase(order.id, reason))
   const form = useForm({
     initial: { reason: '' },
-    validate: ({ reason }) => ({
-      reason: reason.trim() ? undefined : `Write the reason. ${order.createdBy} will read it.`,
-    }),
+    validate: ({ reason }) => {
+      if (!reason.trim()) return { reason: `Write the reason. ${order.createdBy} will read it.` }
+      return {}
+    },
     onSubmit: async ({ reason }) => {
       await reject.mutateAsync(reason.trim())
       showToast(`${order.id} rejected.`)

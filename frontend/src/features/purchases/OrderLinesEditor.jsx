@@ -3,8 +3,8 @@ import { Button } from '@/ui/Button'
 import { SelectField, TextField } from '@/ui/fields'
 import { emptyLine, findLineProblems, lineCost } from './orderLines'
 
-export function OrderLinesEditor(props) {
-  const { lines, products, showsProblems, onChange } = props
+/** showsProblems stays false until the first attempt to save. */
+export function OrderLinesEditor({ lines, products, showsProblems, onChange }) {
   const sortedProducts = products
     .filter((product) => product.status === 'ACTIVE')
     .toSorted((a, b) => a.name.localeCompare(b.name))

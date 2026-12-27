@@ -55,8 +55,8 @@ function OrderFormLoader({ draft }) {
       <PageError
         error={suppliers.error ?? products.error}
         onReload={() => {
-          void suppliers.refetch()
-          void products.refetch()
+          suppliers.refetch()
+          products.refetch()
         }}
       />
     )
@@ -99,11 +99,14 @@ function OrderForm({ draft, suppliers, products, firstLines }) {
       expectedDate: draft?.expectedDate ?? '',
       lines: '',
     },
-    validate: ({ supplierId, expectedDate }) => ({
-      supplierId: supplierId ? undefined : 'Choose a supplier.',
-      expectedDate: findDateProblem(expectedDate),
-      lines: hasProblems(lines) ? 'Check the products.' : undefined,
-    }),
+    validate: ({ supplierId, expectedDate }) => {
+      const problems = {}
+      const dateProblem = findDateProblem(expectedDate)
+      if (!supplierId) problems.supplierId = 'Choose a supplier.'
+      if (dateProblem) problems.expectedDate = dateProblem
+      if (hasProblems(lines)) problems.lines = 'Check the products.'
+      return problems
+    },
     onSubmit: async ({ supplierId, expectedDate }) => {
       const order = await save.mutateAsync({
         supplierId,
@@ -134,7 +137,7 @@ function OrderForm({ draft, suppliers, products, firstLines }) {
     const pressedButton = event.nativeEvent.submitter
     wantsToSend.current = pressedButton?.value === 'send'
     setWasSubmitted(true)
-    void form.submit(event)
+    form.submit(event)
   }
 
   const activeSuppliers = suppliers.filter((supplier) => supplier.status === 'ACTIVE')
@@ -203,5 +206,5 @@ function OrderForm({ draft, suppliers, products, firstLines }) {
 function findDateProblem(expectedDate) {
   if (!expectedDate) return 'Choose the day the goods should arrive.'
   if (expectedDate < todayText()) return 'This day has passed. Choose today or later.'
-  return undefined
+  return null
 }

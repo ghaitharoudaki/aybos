@@ -50,16 +50,21 @@ function DeliveryForm({ order }) {
   const [isSignedOff, setIsSignedOff] = useState(false)
   const receive = useSave((items) => api.receivePurchase(order.id, items, isSignedOff))
 
+  // One field per product, named after the product's id.
+  const emptyFields = {}
+  for (const item of order.items) emptyFields[item.productId] = ''
+
   const form = useForm({
-    // One field per product, named after the product's id.
-    initial: Object.fromEntries(order.items.map((item) => [item.productId, ''])),
-    validate: (values) =>
-      Object.fromEntries(
-        order.items.map((item) => {
-          const isNumber = parseUnits(values[item.productId] ?? '') !== null
-          return [item.productId, isNumber ? undefined : 'Enter what arrived, or 0 if nothing did.']
-        }),
-      ),
+    initial: emptyFields,
+    validate: (values) => {
+      const problems = {}
+      for (const { productId } of order.items) {
+        if (parseUnits(values[productId]) === null) {
+          problems[productId] = 'Enter what arrived, or 0 if nothing did.'
+        }
+      }
+      return problems
+    },
     onSubmit: async (values) => {
       if (hasExtraUnits && !isSignedOff) return // the notice below explains what to do
       const saved = await receive.mutateAsync(
@@ -73,7 +78,7 @@ function DeliveryForm({ order }) {
     },
   })
 
-  const unitsOf = (item) => parseUnits(form.values[item.productId] ?? '') ?? 0
+  const unitsOf = (item) => parseUnits(form.values[item.productId]) ?? 0
   const overDeliveredItems = order.items.filter((item) =>
     overDelivered(item.qty, item.receivedQty + unitsOf(item)),
   )

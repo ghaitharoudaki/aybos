@@ -32,7 +32,7 @@ export function route(method, path, allowed, answer) {
       const result = answer({
         user,
         body: hasBody ? await request.json() : undefined,
-        params: params,
+        params,
         query: new URL(request.url).searchParams,
         headers: request.headers,
       })

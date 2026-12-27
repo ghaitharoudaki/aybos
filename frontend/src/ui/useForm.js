@@ -2,6 +2,8 @@
 //   - a field is checked when the user leaves it, and again on submit, never while typing
 //   - errors appear at the field, and submit moves the focus to the first one
 //   - if the server refuses, nothing the user typed is lost
+//
+// "validate" gets the values and returns the problems by field, for example { name: 'Enter a name.' }.
 
 import { useState } from 'react'
 import { ApiError, errorText } from '@/api/client'

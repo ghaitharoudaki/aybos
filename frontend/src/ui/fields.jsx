@@ -18,8 +18,7 @@ function useFieldIds({ hint, error }) {
   }
 }
 
-function FieldFrame(props) {
-  const { id, label, hint, error, isOptional, children } = props
+function FieldFrame({ id, label, hint, error, isOptional, children }) {
   return (
     <div>
       <label htmlFor={id} className="mb-1 block font-medium">

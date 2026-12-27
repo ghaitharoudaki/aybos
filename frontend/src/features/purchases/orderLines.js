@@ -4,6 +4,7 @@
 import { parseAmount, parseUnits, sum, times } from '@/domain/money'
 import { suggestedOrder } from '@/domain/restock'
 
+// The key only identifies a line on screen. It is never sent.
 let nextKey = 1
 
 export function emptyLine() {

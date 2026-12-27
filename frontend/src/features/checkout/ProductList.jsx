@@ -3,8 +3,8 @@
 
 import { formatMoney } from '@/domain/money'
 
-export function ProductList(props) {
-  const { products, categories, chosenCategory, onChooseCategory, onAdd } = props
+/** chosenCategory is empty while all categories are shown. */
+export function ProductList({ products, categories, chosenCategory, onChooseCategory, onAdd }) {
   return (
     <section aria-label="Products">
       <div role="group" aria-label="Category" className="flex flex-wrap gap-2 px-4 pb-4">

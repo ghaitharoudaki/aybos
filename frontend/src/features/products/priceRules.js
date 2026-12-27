@@ -10,12 +10,13 @@ export function isBelowCost(sellingPrice, costPrice) {
 
 export function findPriceProblem(text) {
   const amount = parseAmount(text)
-  return amount === null || amount === 0 ? 'Enter a price, for example 120 or 85.50.' : undefined
+  if (amount === null || amount === 0) return 'Enter a price, for example 120 or 85.50.'
+  return null
 }
 
 export function findBelowCostProblem(costPrice, isManager, isConfirmed) {
   const cost = formatMoney(parseAmount(costPrice) ?? 0)
   if (!isManager) return `This is below the cost of ${cost}. Only a manager can set such a price.`
   if (!isConfirmed) return `This is below the cost of ${cost}. Tick the box below to confirm it.`
-  return undefined
+  return null
 }

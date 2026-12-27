@@ -1,4 +1,4 @@
-// The only place that talks to the server. Screens call `api.something()` and get typed data back,
+// The only place that talks to the server. Screens call `api.something()` and get the data back,
 // or an ApiError whose message can be shown to the user as it is.
 
 import { clearSession, getSession } from '@/app/session'
@@ -14,20 +14,19 @@ export class ApiError extends Error {
 
 async function request(method, path, body, query = {}, extraHeaders = {}) {
   const url = new URL('/api/v1' + path, window.location.origin)
-  for (const [key, value] of Object.entries(query)) if (value) url.searchParams.set(key, value)
+  for (const name in query) url.searchParams.set(name, query[name])
 
   const token = getSession()?.token
+  const options = { method, headers: { ...extraHeaders } }
+  if (token) options.headers.Authorization = `Bearer ${token}`
+  if (body !== undefined) {
+    options.headers['Content-Type'] = 'application/json'
+    options.body = JSON.stringify(body)
+  }
+
   let response
   try {
-    response = await fetch(url, {
-      method,
-      headers: {
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
-        ...(token && { Authorization: `Bearer ${token}` }),
-        ...extraHeaders,
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
+    response = await fetch(url, options)
   } catch {
     throw new ApiError(
       0,
@@ -36,24 +35,24 @@ async function request(method, path, body, query = {}, extraHeaders = {}) {
     )
   }
 
-  if (response.ok) return response.status === 204 ? undefined : await response.json()
+  if (response.ok) return response.json()
 
+  // An error that does not come from our own API may not be JSON.
   const error = await response.json().catch(() => null)
   // The token ran out or was withdrawn. A failed login is also 401 but has no token.
   if (response.status === 401 && token && getSession()?.token === token) clearSession('expired')
-  throw new ApiError(
-    response.status,
-    error?.code ?? 'UNKNOWN',
-    error?.message ??
-      `The server could not finish this (error ${response.status}). Try again in a moment.`,
-    error?.details,
-  )
+  if (!error?.message) {
+    const message = `The server could not finish this (error ${response.status}). Try again in a moment.`
+    throw new ApiError(response.status, 'UNKNOWN', message)
+  }
+  throw new ApiError(response.status, error.code, error.message, error.details)
 }
 
-export const errorText = (error) =>
-  error instanceof ApiError
-    ? error.message
-    : 'Something unexpected happened. Reload the page and try again.'
+/** What to show the user when something failed. */
+export function errorText(error) {
+  if (error instanceof ApiError) return error.message
+  return 'Something unexpected happened. Reload the page and try again.'
+}
 
 /** Makes an id safe to place inside a web address. */
 const inPath = encodeURIComponent
@@ -72,7 +71,10 @@ export const api = {
 
   products: () => request('GET', '/products'),
   /** Exact barcode or SKU. Used by the till, so it must be fast. */
-  findProduct: async (code) => (await request('GET', '/products', undefined, { code }))[0] ?? null,
+  findProduct: async (code) => {
+    const matches = await request('GET', '/products', undefined, { code })
+    return matches[0] ?? null
+  },
   createProduct: (input) => request('POST', '/products', input),
   updateProduct: (productId, input) => request('PUT', `/products/${inPath(productId)}`, input),
   setPrice: (productId, sellingPrice, managerOverride) =>

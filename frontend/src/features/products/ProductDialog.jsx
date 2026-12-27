@@ -17,6 +17,18 @@ import { useForm } from '@/ui/useForm'
 import { BelowCostCheckbox } from './BelowCostCheckbox'
 import { findBelowCostProblem, findPriceProblem, isBelowCost } from './priceRules'
 
+const EMPTY_VALUES = {
+  name: '',
+  barcode: '',
+  sku: '',
+  categoryId: '',
+  costPrice: '',
+  sellingPrice: '',
+  taxRate: '',
+  reorderLevel: '',
+}
+
+/** Without a product it registers a new one. */
 export function ProductDialog({ product, onArchive, onClose }) {
   const user = useUser()
   const isManager = can(user.role, 'price.edit')
@@ -26,36 +38,30 @@ export function ProductDialog({ product, onArchive, onClose }) {
   const createProduct = useSave(api.createProduct)
   const updateProduct = useSave((input) => api.updateProduct(product.id, input))
 
+  // Like the price: anyone who registers a product enters it, only a manager changes it later.
+  const canSetTaxRate = isManager || !product
+
   const form = useForm({
-    initial: {
-      name: product?.name ?? '',
-      barcode: product?.barcode ?? '',
-      sku: product?.sku ?? '',
-      categoryId: product?.categoryId ?? '',
-      costPrice: product ? String(product.costPrice) : '',
-      sellingPrice: product ? String(product.sellingPrice) : '',
-      taxRate: product ? String(product.taxRate) : '',
-      reorderLevel: product ? String(product.reorderLevel) : '',
+    initial: product ? valuesOf(product) : EMPTY_VALUES,
+    validate: (values) => {
+      const problems = {}
+      const priceProblem = findPriceProblem(values.sellingPrice)
+      if (!values.name.trim()) problems.name = 'Enter the product name.'
+      if (!values.barcode) problems.barcode = 'Scan the barcode, or type its 12 or 13 digits.'
+      else problems.barcode = barcodeProblem(values.barcode.trim())
+      if (!values.sku.trim()) problems.sku = 'Enter your own short code, for example DAI-001.'
+      if (!values.categoryId) problems.categoryId = 'Choose a category.'
+      problems.costPrice = findPriceProblem(values.costPrice)
+      if (priceProblem) problems.sellingPrice = priceProblem
+      else if (isBelowCost(values.sellingPrice, values.costPrice)) {
+        problems.sellingPrice = findBelowCostProblem(values.costPrice, isManager, isLossConfirmed)
+      }
+      problems.taxRate = findTaxRateProblem(values.taxRate)
+      if (parseUnits(values.reorderLevel) === null) {
+        problems.reorderLevel = 'Enter a whole number, for example 20.'
+      }
+      return problems
     },
-    validate: (values) => ({
-      name: values.name.trim() ? undefined : 'Enter the product name.',
-      barcode: values.barcode
-        ? (barcodeProblem(values.barcode.trim()) ?? undefined)
-        : 'Scan the barcode, or type its 12 or 13 digits.',
-      sku: values.sku.trim() ? undefined : 'Enter your own short code, for example DAI-001.',
-      categoryId: values.categoryId ? undefined : 'Choose a category.',
-      costPrice: findPriceProblem(values.costPrice),
-      sellingPrice:
-        findPriceProblem(values.sellingPrice) ??
-        (isBelowCost(values.sellingPrice, values.costPrice)
-          ? findBelowCostProblem(values.costPrice, isManager, isLossConfirmed)
-          : undefined),
-      taxRate: findTaxRateProblem(values.taxRate),
-      reorderLevel:
-        parseUnits(values.reorderLevel) === null
-          ? 'Enter a whole number, for example 20.'
-          : undefined,
-    }),
     onSubmit: async (values) => {
       const details = {
         name: values.name.trim(),
@@ -63,37 +69,33 @@ export function ProductDialog({ product, onArchive, onClose }) {
         barcode: values.barcode.trim(),
         categoryId: values.categoryId,
         costPrice: parseAmount(values.costPrice),
-        taxRate: parseAmount(values.taxRate),
         reorderLevel: parseUnits(values.reorderLevel),
       }
+      // When a clerk edits a product the tax rate stays out, so it cannot undo a manager's change.
+      if (canSetTaxRate) details.taxRate = parseAmount(values.taxRate)
+
       if (product) {
-        const { taxRate, ...withoutTaxRate } = details
-        // A clerk's form leaves the tax rate out, so it cannot undo a manager's change.
-        await updateProduct.mutateAsync(isManager ? { ...withoutTaxRate, taxRate } : withoutTaxRate)
+        await updateProduct.mutateAsync(details)
+        showToast(`${details.name} saved.`)
       } else {
-        await createProduct.mutateAsync({
-          ...details,
-          sellingPrice: parseAmount(values.sellingPrice),
-          managerOverride: isLossConfirmed,
-        })
+        details.sellingPrice = parseAmount(values.sellingPrice)
+        details.managerOverride = isLossConfirmed
+        await createProduct.mutateAsync(details)
+        showToast(`${details.name} added to the catalogue.`)
       }
-      showToast(product ? `${details.name} saved.` : `${details.name} added to the catalogue.`)
       onClose()
     },
   })
 
   // A scan always belongs in the barcode field, even if the cursor was somewhere else.
   useBarcodeScanner((code) => {
+    const values = { ...form.values, barcode: code }
     const otherField = findFieldEndingWith(form.values, code)
-    form.setValues({
-      ...form.values,
-      ...(otherField && { [otherField]: form.values[otherField].slice(0, -code.length) }),
-      barcode: code,
-    })
+    // The scanner has also typed the code there, so take it out again.
+    if (otherField) values[otherField] = values[otherField].slice(0, -code.length)
+    form.setValues(values)
   })
 
-  // Like the price: anyone who registers a product enters it, only a manager changes it later.
-  const canSetTaxRate = isManager || !product
   const willLoseMoney = isBelowCost(form.values.sellingPrice, form.values.costPrice)
 
   return (
@@ -186,10 +188,24 @@ export function ProductDialog({ product, onArchive, onClose }) {
   )
 }
 
+/** What a form shows is text, so the numbers of the product become text here. */
+function valuesOf(product) {
+  return {
+    name: product.name,
+    barcode: product.barcode,
+    sku: product.sku,
+    categoryId: product.categoryId,
+    costPrice: String(product.costPrice),
+    sellingPrice: String(product.sellingPrice),
+    taxRate: String(product.taxRate),
+    reorderLevel: String(product.reorderLevel),
+  }
+}
+
 function findTaxRateProblem(text) {
   const taxRate = parseAmount(text)
-  const isUsable = taxRate !== null && taxRate <= 100
-  return isUsable ? undefined : 'Enter the tax rate from 0 to 100, for example 5.'
+  if (taxRate === null || taxRate > 100) return 'Enter the tax rate from 0 to 100, for example 5.'
+  return null
 }
 
 function sellingPriceHint(isManager) {

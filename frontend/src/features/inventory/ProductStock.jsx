@@ -52,8 +52,8 @@ export function ProductStock({ product }) {
       <PageError
         error={movements.error ?? purchases.error}
         onReload={() => {
-          void movements.refetch()
-          void purchases.refetch()
+          movements.refetch()
+          purchases.refetch()
         }}
       />
     )
@@ -126,12 +126,12 @@ export function ProductStock({ product }) {
   )
 }
 
-function OrdersOnTheWay(props) {
+function OrdersOnTheWay({ orders, productId }) {
   return (
     <section aria-label="On the way" className="border-t border-rail pt-4">
       <h3 className="mb-2 font-medium">On the way</h3>
       <ul className="space-y-2">
-        {props.orders.map((order) => (
+        {orders.map((order) => (
           <li
             key={order.id}
             className="flex flex-wrap items-baseline justify-between gap-x-4 rounded-md border border-rail px-4 py-2"
@@ -143,7 +143,7 @@ function OrdersOnTheWay(props) {
               from {order.supplierName}
             </span>
             <span className="text-ink-soft">
-              {unitsToCome(order, props.productId)} units, {dueText(order.expectedDate)}
+              {unitsToCome(order, productId)} units, {dueText(order.expectedDate)}
             </span>
           </li>
         ))}

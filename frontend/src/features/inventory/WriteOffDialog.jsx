@@ -18,11 +18,14 @@ export function WriteOffDialog({ product, onClose }) {
 
   const form = useForm({
     initial: { type: '', units: '', note: '' },
-    validate: (values) => ({
-      type: values.type ? undefined : 'Choose what happened.',
-      units: findUnitsProblem(values.units, onHand),
-      note: values.note.trim() ? undefined : 'Write a short note, so others can follow it later.',
-    }),
+    validate: (values) => {
+      const problems = {}
+      const unitsProblem = findUnitsProblem(values.units, onHand)
+      if (!values.type) problems.type = 'Choose what happened.'
+      if (unitsProblem) problems.units = unitsProblem
+      if (!values.note.trim()) problems.note = 'Write a short note, so others can follow it later.'
+      return problems
+    },
     onSubmit: async (values) => {
       const { newBalance } = await adjustStock.mutateAsync({
         productId: product.id,
@@ -89,5 +92,5 @@ function findUnitsProblem(text, onHand) {
   const units = parseUnits(text)
   if (!units) return 'Enter how many units, for example 3.'
   if (units > onHand) return `Cannot write off ${units} units. Total on hand is only ${onHand}.`
-  return undefined
+  return null
 }

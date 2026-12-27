@@ -8,10 +8,29 @@ import { Notice } from './Notice'
 
 const ROWS_PER_PAGE = 50
 
-export function DataTable(props) {
-  const { caption, noun, query, rows, totalCount, columns, rowKey } = props
+/**
+ * Each column has a header and a cell(row) that says what to show. Optional:
+ *   sortBy(row)  the value to sort by, which makes the header a button
+ *   isNumber     aligns to the end, so the digits line up
+ *   hideBelow    'sm', 'xl' or '2xl': leaves the column out on smaller screens
+ *
+ * rows are the ones that match the filters, totalCount is how many there are without filters.
+ * noun is the plural, for example "products".
+ */
+export function DataTable({
+  caption,
+  noun,
+  query,
+  rows,
+  totalCount,
+  columns,
+  rowKey,
+  firstSortedBy,
+  emptyMessage,
+  onResetFilters,
+}) {
   const [sorting, setSorting] = useState(
-    props.firstSortedBy ? { header: props.firstSortedBy, isDescending: false } : null,
+    firstSortedBy ? { header: firstSortedBy, isDescending: false } : null,
   )
   const [requestedPage, setRequestedPage] = useState(0)
 
@@ -24,7 +43,7 @@ export function DataTable(props) {
     )
   }
   if (totalCount === 0) {
-    return <div className="panel px-6 py-12 text-center">{props.emptyMessage}</div>
+    return <div className="panel px-6 py-12 text-center">{emptyMessage}</div>
   }
   if (rows.length === 0) {
     return (
@@ -32,7 +51,7 @@ export function DataTable(props) {
         <p role="status">
           No {singular(noun)} matches these filters. There are {totalCount} in total.
         </p>
-        <Button onClick={props.onResetFilters}>Reset filters</Button>
+        <Button onClick={onResetFilters}>Reset filters</Button>
       </div>
     )
   }
@@ -129,7 +148,8 @@ function sortRows(rows, columns, sorting) {
   const sortBy = columns.find((column) => column.header === sorting?.header)?.sortBy
   if (!sortBy) return rows
   const sorted = rows.toSorted((a, b) => {
-    const [first, second] = [sortBy(a), sortBy(b)]
+    const first = sortBy(a)
+    const second = sortBy(b)
     if (typeof first === 'number' && typeof second === 'number') return first - second
     return String(first).localeCompare(String(second))
   })

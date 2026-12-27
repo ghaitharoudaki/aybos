@@ -8,12 +8,14 @@ import { daysLeftText, isOnTheWay, nextStep } from '@/domain/restock'
 import { newOrderPath } from '@/features/purchases/newOrderPath'
 
 export function findTasks(role, orders, alerts) {
-  return [
-    ...(can(role, 'purchase.decide') ? approvalTasks(orders) : []),
-    ...(can(role, 'purchase.receive') ? deliveryTasks(orders) : []),
-    ...(can(role, 'purchase.create') ? restockTasks(orders, alerts) : []),
-    ...(can(role, 'purchase.create') ? draftTasks(orders) : []),
-  ]
+  const tasks = []
+  if (can(role, 'purchase.decide')) tasks.push(...approvalTasks(orders))
+  if (can(role, 'purchase.receive')) tasks.push(...deliveryTasks(orders))
+  if (can(role, 'purchase.create')) {
+    tasks.push(...restockTasks(orders, alerts))
+    tasks.push(...draftTasks(orders))
+  }
+  return tasks
 }
 
 function approvalTasks(orders) {

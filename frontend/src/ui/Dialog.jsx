@@ -6,8 +6,11 @@ import { errorText } from '@/api/client'
 import { Button } from './Button'
 import { Notice } from './Notice'
 
-export function Dialog(props) {
-  const { title, children, onClose, isBusy, isDirty, isWide, role } = props
+/**
+ * isBusy blocks closing while something is being saved.
+ * isDirty means there is unsaved input, so closing asks first.
+ */
+export function Dialog({ title, children, onClose, isBusy, isDirty, isWide, role }) {
   const dialogRef = useRef(null)
   const titleId = useId()
   // Remembered before the dialog opens, so the focus can go back there afterwards.
@@ -93,8 +96,16 @@ export function DialogActions({ children }) {
   )
 }
 
-export function ConfirmDialog(props) {
-  const { title, consequence, confirmLabel, cancelLabel = 'Cancel', isDangerous } = props
+/** title is a question that names the object. consequence says in a sentence what will happen. */
+export function ConfirmDialog({
+  title,
+  consequence,
+  confirmLabel,
+  cancelLabel = 'Cancel',
+  isDangerous,
+  onConfirm,
+  onClose,
+}) {
   const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState(null)
 
@@ -102,8 +113,8 @@ export function ConfirmDialog(props) {
     setIsBusy(true)
     setError(null)
     try {
-      await props.onConfirm()
-      props.onClose()
+      await onConfirm()
+      onClose()
     } catch (failure) {
       setError(errorText(failure))
       setIsBusy(false)
@@ -111,13 +122,13 @@ export function ConfirmDialog(props) {
   }
 
   return (
-    <Dialog title={title} role="alertdialog" isBusy={isBusy} onClose={props.onClose}>
+    <Dialog title={title} role="alertdialog" isBusy={isBusy} onClose={onClose}>
       <div className="space-y-4">
         <div>{consequence}</div>
         {error && <Notice tone="error">{error}</Notice>}
       </div>
       <DialogActions>
-        <Button data-first-focus onClick={props.onClose}>
+        <Button data-first-focus onClick={onClose}>
           {cancelLabel}
         </Button>
         <Button look={isDangerous ? 'danger' : 'primary'} isBusy={isBusy} onClick={confirm}>

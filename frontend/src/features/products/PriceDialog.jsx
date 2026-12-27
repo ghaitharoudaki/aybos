@@ -22,11 +22,13 @@ export function PriceDialog({ product, onClose }) {
 
   const form = useForm({
     initial: { price: String(product.sellingPrice) },
-    validate: ({ price }) => ({
-      price:
-        findPriceProblem(price) ??
-        (isBelowCost(price, cost) ? findBelowCostProblem(cost, true, isLossConfirmed) : undefined),
-    }),
+    validate: ({ price }) => {
+      const priceProblem = findPriceProblem(price)
+      if (priceProblem) return { price: priceProblem }
+      if (isBelowCost(price, cost))
+        return { price: findBelowCostProblem(cost, true, isLossConfirmed) }
+      return {}
+    },
     onSubmit: async ({ price }) => {
       const saved = await setPrice.mutateAsync(parseAmount(price))
       showToast(`${saved.name} now sells for ${formatMoney(saved.sellingPrice)}.`)

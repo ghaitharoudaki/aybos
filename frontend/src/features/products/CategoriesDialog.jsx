@@ -32,7 +32,10 @@ function CategoryForm({ category }) {
   )
   const form = useForm({
     initial: { name: category?.name ?? '' },
-    validate: ({ name }) => ({ name: name.trim() ? undefined : 'Enter a name.' }),
+    validate: ({ name }) => {
+      if (!name.trim()) return { name: 'Enter a name.' }
+      return {}
+    },
     onSubmit: async ({ name }) => {
       const saved = await save.mutateAsync(name.trim())
       showToast(category ? `${category.name} renamed to ${saved.name}.` : `${saved.name} added.`)

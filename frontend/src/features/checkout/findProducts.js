@@ -18,5 +18,7 @@ export function isSku(products, text) {
 }
 
 export function categoriesOf(products) {
-  return [...new Set(products.map((product) => product.categoryName))].toSorted()
+  const names = products.map((product) => product.categoryName)
+  // A Set keeps every name only once.
+  return [...new Set(names)].sort()
 }

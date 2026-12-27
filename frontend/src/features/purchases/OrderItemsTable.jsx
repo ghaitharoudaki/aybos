@@ -2,8 +2,7 @@ import { config } from '@/config'
 import { formatMoney, times } from '@/domain/money'
 
 /** The products of an order. Used on the order page and on the printed order. */
-export function OrderItemsTable(props) {
-  const { order, showsReceived } = props
+export function OrderItemsTable({ order, showsReceived }) {
   return (
     <table className="w-full">
       <caption className="sr-only">Products in {order.id}</caption>

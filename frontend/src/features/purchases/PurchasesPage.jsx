@@ -131,8 +131,7 @@ function PurchasingOverview({ orders }) {
   )
 }
 
-function PurchasingFigures(props) {
-  const { orders, alerts } = props
+function PurchasingFigures({ orders, alerts }) {
   const waiting = orders.filter((order) => order.status === 'PENDING')
   const onTheWay = orders.filter(isOnTheWay)
   const late = onTheWay.filter((order) => order.expectedDate < todayText())

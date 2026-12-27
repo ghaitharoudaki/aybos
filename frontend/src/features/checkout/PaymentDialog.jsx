@@ -151,13 +151,13 @@ export function PaymentDialog({ cart, onPaid, onOutOfStock, onClose }) {
 function findCashProblem(cashReceived, total) {
   if (cashReceived === null) return 'Enter the cash received, for example 500.'
   if (cashReceived < total) return `${formatMoney(minus(total, cashReceived))} is still missing.`
-  return undefined
+  return null
 }
 
-function TenderChoice(props) {
+function TenderChoice({ value, onChoose }) {
   const choices = [
-    ['CASH', 'Cash'],
-    ['CARD', 'Card'],
+    { type: 'CASH', label: 'Cash' },
+    { type: 'CARD', label: 'Card' },
   ]
   return (
     <fieldset>
@@ -165,7 +165,7 @@ function TenderChoice(props) {
         Payment method <span className="font-normal text-ink-soft">(F9 switches)</span>
       </legend>
       <div className="grid grid-cols-2 gap-2">
-        {choices.map(([type, label]) => (
+        {choices.map(({ type, label }) => (
           <label
             key={type}
             className="flex min-h-12 cursor-pointer items-center gap-3 rounded border border-ink-soft px-4 font-semibold has-[:checked]:border-2 has-[:checked]:border-berry has-[:checked]:bg-berry-wash"
@@ -174,8 +174,8 @@ function TenderChoice(props) {
               type="radio"
               name="tenderType"
               className="h-5 w-5 accent-berry"
-              checked={props.value === type}
-              onChange={() => props.onChoose(type)}
+              checked={value === type}
+              onChange={() => onChoose(type)}
             />
             {label}
           </label>

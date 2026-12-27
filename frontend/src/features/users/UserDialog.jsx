@@ -10,6 +10,8 @@ import { Notice } from '@/ui/Notice'
 import { useToast } from '@/ui/toasts'
 import { useForm } from '@/ui/useForm'
 
+const USERNAME = /^[a-z0-9._-]{3,30}$/i
+
 const ROLE_DUTIES = {
   MANAGER: 'Sees and does everything, including prices, approvals and users.',
   CASHIER: 'Uses the checkout and nothing else.',
@@ -17,6 +19,7 @@ const ROLE_DUTIES = {
   PURCHASING: 'Manages suppliers and writes purchase orders.',
 }
 
+/** Without an account it adds a new user. */
 export function UserDialog({ account, onClose }) {
   const showToast = useToast()
   const save = useSave((values) => saveUser(values, account))
@@ -28,14 +31,17 @@ export function UserDialog({ account, onClose }) {
       role: account?.role ?? '',
       password: '',
     },
-    validate: (values) => ({
-      fullName: values.fullName.trim() ? undefined : 'Enter the full name.',
-      username: /^[a-z0-9._-]{3,30}$/i.test(values.username.trim())
-        ? undefined
-        : 'Use 3 to 30 letters or digits, without spaces.',
-      role: values.role ? undefined : 'Choose a role.',
-      password: findPasswordProblem(values.password, Boolean(account)),
-    }),
+    validate: (values) => {
+      const problems = {}
+      const passwordProblem = findPasswordProblem(values.password, Boolean(account))
+      if (!values.fullName.trim()) problems.fullName = 'Enter the full name.'
+      if (!USERNAME.test(values.username.trim())) {
+        problems.username = 'Use 3 to 30 letters or digits, without spaces.'
+      }
+      if (!values.role) problems.role = 'Choose a role.'
+      if (passwordProblem) problems.password = passwordProblem
+      return problems
+    },
     onSubmit: async (values) => {
       const saved = await save.mutateAsync(values)
       showToast(account ? `${saved.fullName} saved.` : `${saved.fullName} can now sign in.`)
@@ -109,8 +115,9 @@ function saveUser(values, account) {
 }
 
 function findPasswordProblem(password, isExistingUser) {
-  if (isExistingUser && password === '') return undefined
-  const isStrongEnough =
-    password.length >= 8 && /\p{Letter}/u.test(password) && /\p{Number}/u.test(password)
-  return isStrongEnough ? undefined : 'Use at least 8 characters, with a letter and a number.'
+  if (isExistingUser && password === '') return null
+  const hasLetter = /\p{Letter}/u.test(password)
+  const hasNumber = /\p{Number}/u.test(password)
+  if (password.length >= 8 && hasLetter && hasNumber) return null
+  return 'Use at least 8 characters, with a letter and a number.'
 }

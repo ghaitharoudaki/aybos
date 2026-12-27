@@ -193,7 +193,7 @@ export function ProductsPage() {
           onClose={closeDialog}
           onArchive={() => {
             closeDialog()
-            void setStatus(openDialog.product, 'ARCHIVED')
+            setStatus(openDialog.product, 'ARCHIVED')
           }}
         />
       )}
@@ -217,7 +217,7 @@ function useSetProductStatus() {
       const message =
         status === 'ARCHIVED' ? 'archived. It can no longer be sold' : 'is on sale again'
       const previousStatus = status === 'ARCHIVED' ? 'ACTIVE' : 'ARCHIVED'
-      showToast(`${product.name} ${message}.`, () => void setStatus(product, previousStatus))
+      showToast(`${product.name} ${message}.`, () => setStatus(product, previousStatus))
     } catch (error) {
       showError(error)
     }

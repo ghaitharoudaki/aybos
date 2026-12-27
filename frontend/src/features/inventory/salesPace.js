@@ -52,7 +52,9 @@ export function coverageText(stock, soldPerDay, nextOrder) {
 }
 
 function totalUnits(days) {
-  return days.reduce((total, day) => total + day.units, 0)
+  let total = 0
+  for (const day of days) total += day.units
+  return total
 }
 
 function daysUntil(date) {

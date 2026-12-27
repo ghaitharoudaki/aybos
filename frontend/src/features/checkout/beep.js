@@ -11,5 +11,5 @@ export function beepForError() {
     tone.start(audio.currentTime + startsAt)
     tone.stop(audio.currentTime + startsAt + 0.1)
   }
-  setTimeout(() => void audio.close(), 500)
+  setTimeout(() => audio.close(), 500)
 }

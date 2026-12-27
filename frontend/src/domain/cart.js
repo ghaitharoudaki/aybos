@@ -6,6 +6,7 @@
 import { minus, times } from './money'
 import { saleTotals } from './tax'
 
+// A cart has lines, and selectedId names the line that the keyboard shortcuts act on.
 export const emptyCart = { lines: [], selectedId: null }
 
 /** Scanning a product that is already in the cart raises its quantity by one. */
@@ -68,7 +69,8 @@ export function cartTotals(cart) {
     lineTotal: lineTotal(line),
     taxRate: line.taxRate,
   }))
-  const units = cart.lines.reduce((count, line) => count + line.qty, 0)
+  let units = 0
+  for (const line of cart.lines) units += line.qty
   return { ...saleTotals(taxedLines), units }
 }
 

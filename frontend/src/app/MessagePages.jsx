@@ -5,12 +5,12 @@ import { navFor, ROLE_LABEL } from '@/domain/permissions'
 import { Button, buttonClasses } from '@/ui/Button'
 import { useUser } from './session'
 
-function MessagePage(props) {
+function MessagePage({ title, action, children }) {
   return (
     <div className="max-w-xl py-10">
-      <h1 className="text-2xl font-semibold">{props.title}</h1>
-      <p className="mb-6 mt-2">{props.children}</p>
-      {props.action}
+      <h1 className="text-2xl font-semibold">{title}</h1>
+      <p className="mb-6 mt-2">{children}</p>
+      {action}
     </div>
   )
 }

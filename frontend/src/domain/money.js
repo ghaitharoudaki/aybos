@@ -19,7 +19,8 @@ export function minus(amount, subtracted) {
 }
 
 export function sum(amounts) {
-  const cents = amounts.reduce((total, amount) => total + toCents(amount), 0)
+  let cents = 0
+  for (const amount of amounts) cents += toCents(amount)
   return fromCents(cents)
 }
 

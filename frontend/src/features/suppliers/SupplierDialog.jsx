@@ -13,6 +13,7 @@ import { PAYMENT_TERMS } from './paymentTerms'
 const PHONE = /^\+?[\d\s()-]{7,20}$/
 const EMAIL = /^\S+@\S+\.\S+$/
 
+/** Without a supplier it registers a new one. */
 export function SupplierDialog({ supplier, onClose }) {
   const showToast = useToast()
   const save = useSave((input) =>
@@ -28,16 +29,18 @@ export function SupplierDialog({ supplier, onClose }) {
       address: supplier?.address ?? '',
       paymentTerms: supplier?.paymentTerms ?? 'COD',
     },
-    validate: (values) => ({
-      name: values.name.trim() ? undefined : 'Enter the company name.',
-      contactPerson: values.contactPerson.trim() ? undefined : 'Enter who to ask for.',
-      phone: PHONE.test(values.phone.trim())
-        ? undefined
-        : 'Enter a phone number, for example +963 11 555 0100.',
-      email: EMAIL.test(values.email.trim())
-        ? undefined
-        : 'Enter an email address, for example orders@company.com.',
-    }),
+    validate: (values) => {
+      const problems = {}
+      if (!values.name.trim()) problems.name = 'Enter the company name.'
+      if (!values.contactPerson.trim()) problems.contactPerson = 'Enter who to ask for.'
+      if (!PHONE.test(values.phone.trim())) {
+        problems.phone = 'Enter a phone number, for example +963 11 555 0100.'
+      }
+      if (!EMAIL.test(values.email.trim())) {
+        problems.email = 'Enter an email address, for example orders@company.com.'
+      }
+      return problems
+    },
     onSubmit: async (values) => {
       const saved = await save.mutateAsync({
         name: values.name.trim(),

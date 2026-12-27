@@ -10,8 +10,19 @@ export function buttonClasses(look = 'secondary') {
   return `inline-flex min-h-10 items-center justify-center whitespace-nowrap gap-2 rounded-md ${spacing} font-medium ${LOOKS[look]}`
 }
 
-export function Button(props) {
-  const { look, isBusy = false, shortcut, className = '', children, onClick, ...rest } = props
+/**
+ * isBusy shows that work is going on, and further clicks do nothing until it is over.
+ * shortcut is a key to print on the button, such as F12.
+ */
+export function Button({
+  look,
+  isBusy = false,
+  shortcut,
+  className = '',
+  children,
+  onClick,
+  ...rest
+}) {
   return (
     <button
       type="button"

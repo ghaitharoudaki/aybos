@@ -3,8 +3,11 @@ import { useState } from 'react'
 import { lineTotal } from '@/domain/cart'
 import { formatMoney, parseUnits } from '@/domain/money'
 
-export function CartTable(props) {
-  const { cart, editingId, onSelect, onQtyChanged, onEditCancelled } = props
+/**
+ * editingId is the line whose quantity is being typed, if any.
+ * onQtyChanged gets the new quantity. 0 removes the line.
+ */
+export function CartTable({ cart, editingId, onSelect, onQtyChanged, onEditCancelled }) {
   return (
     <table className="w-full">
       <thead className="border-b border-rail text-sm text-ink-soft">

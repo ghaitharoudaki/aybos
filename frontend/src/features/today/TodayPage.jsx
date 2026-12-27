@@ -26,8 +26,8 @@ export function TodayPage() {
       <PageError
         error={purchases.error ?? alerts.error}
         onReload={() => {
-          void purchases.refetch()
-          void alerts.refetch()
+          purchases.refetch()
+          alerts.refetch()
         }}
       />
     )
