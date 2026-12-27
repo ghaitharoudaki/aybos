@@ -6,8 +6,9 @@ Owner: Ghaith Samer Aroudaki ([@ghaitharoudaki](https://github.com/ghaitharoudak
 
 ## Start it
 
-You need Node.js 22.12 or newer. The app gets all its data from the API, which is not part of the repository yet. Until
-then the login page opens, but nobody can sign in. The tests work without it.
+You need Node.js 22.12 or newer. The app gets all its data from the API, which is still missing on `main`: the login
+page opens, but nobody can sign in. To test the whole app, use the branch `feature/typescript-backend`. The automatic
+tests work without an API.
 
 ```bash
 cd frontend

@@ -55,7 +55,8 @@ The project follows Agile Scrum with Extreme Programming practices and the **Git
 
 ## Getting started
 
-1. Create the database: [`backend/README.md`](backend/README.md). The API is not part of the repository yet.
+1. Create the database: [`backend/README.md`](backend/README.md). The API is still missing here. To test the
+   whole app, use the branch `feature/typescript-backend`.
 2. Start the web client: [`frontend/README.md`](frontend/README.md)
 
 The two meet in [`docs/api-contract.md`](docs/api-contract.md).

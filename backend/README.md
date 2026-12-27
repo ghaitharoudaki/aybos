@@ -1,6 +1,9 @@
 # Backend
 
-The database of AYBOS. The API is not part of the repository yet.
+The database of AYBOS. The API is still missing here.
+
+To test the whole app, switch to the branch `feature/typescript-backend`. It has a working API and demo data. Its own
+`backend/README.md` says how to start it.
 
 Owner: Fahed Saeed Derki ([@PinkGuyz](https://github.com/PinkGuyz))
 
