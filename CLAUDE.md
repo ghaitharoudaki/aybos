@@ -1,6 +1,6 @@
 # AYBOS — Project Context for Claude
 
-Read this before working in this repository. It summarizes decisions already made in the project report
+Read this before working in this repository, together with the working rules in `AGENTS.md`. It summarizes decisions already made in the project report
 (`AYBOS_Report`), so that code and report stay consistent.
 
 ## Project
@@ -62,8 +62,11 @@ Tables: `users`, `products`, `categories`, `inventory`, `stock_movement_log`, `s
 
 The report's Chapters 1–4 are deliberately stack-neutral. Chapters 5–6 currently describe
 Node.js 20 + TypeScript + Express + PostgreSQL + Prisma + Docker + Jest. Confirm with Fahed before building;
-once decided, record it here and update report Chapter 6. Frontend is a single-page app (framework to be chosen
-by Ghaith).
+once decided, record it here and update report Chapter 6.
+
+**Frontend (decided, 27 Dec 2026):** single-page app with React 19, TypeScript, Vite and Tailwind CSS v3, tested
+with Vitest and Testing Library. It runs on demo data until the backend is ready. See `frontend/README.md`,
+`docs/frontend-design.md` and `docs/api-contract.md`.
 
 ## Workflow
 
