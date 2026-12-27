@@ -12,6 +12,8 @@ HTMLDialogElement.prototype.close = function () {
   this.removeAttribute('open')
   this.dispatchEvent(new Event('close'))
 }
+// jsdom has no layout, so there is nothing to scroll to.
+Element.prototype.scrollIntoView = () => {}
 // Like current Chrome, where scrollTo answers with a promise.
 window.scrollTo = (() => Promise.resolve()) as unknown as typeof window.scrollTo
 

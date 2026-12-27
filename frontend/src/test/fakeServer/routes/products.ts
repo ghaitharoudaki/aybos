@@ -1,6 +1,6 @@
 // Module 2: catalogue, categories and prices (UC-03, UC-04).
 
-import type { Product, ProductDetailsInput, ProductInput } from '@/api/types'
+import type { Product, ProductDetailsInput, ProductInput, ProductOnSale } from '@/api/types'
 import { barcodeProblem } from '@/domain/barcode'
 import { can } from '@/domain/permissions'
 import { db, newId } from '../db'
@@ -75,21 +75,21 @@ function refuseTakenCategoryName(name: string, ownId?: string) {
   }
 }
 
+function withoutCost(product: Product): ProductOnSale {
+  // An undefined value is left out of the JSON that is sent.
+  return { ...product, costPrice: undefined } as ProductOnSale
+}
+
 export const productRoutes = [
-  // The till looks up one exact code, everyone else asks for the full catalogue.
+  // A cashier gets only what is on sale, and without the cost price.
   route('get', '/products', 'everyone', ({ query, user }) => {
     const code = query.get('code')
-    if (code) {
-      return db.products.filter(
-        (product) =>
-          product.status === 'ACTIVE' &&
-          (product.barcode === code || product.sku.toLowerCase() === code.toLowerCase()),
-      )
-    }
-    if (user.role === 'CASHIER') {
-      throw new Refusal(403, 'FORBIDDEN', 'Your role does not allow this. Ask a manager.')
-    }
-    return db.products
+    const onSale = db.products.filter((product) => product.status === 'ACTIVE')
+    const matches = onSale.filter(
+      ({ barcode, sku }) => barcode === code || sku.toLowerCase() === code?.toLowerCase(),
+    )
+    if (user.role === 'CASHIER') return (code ? matches : onSale).map(withoutCost)
+    return code ? matches : db.products
   }),
 
   route<ProductInput>('post', '/products', 'product.edit', ({ body, user }) => {

@@ -41,6 +41,23 @@ test('the till finds one product by barcode or SKU, and nothing for an unknown c
   expect((await cashier.get('/products?code=999')).body).toEqual([])
 })
 
+test('a cashier sees every product on sale, but never what the store paid for it', async () => {
+  const bread = await productBySku('BAK-001')
+  await (await as('MANAGER')).put(`/products/${bread.id}`).send({ status: 'ARCHIVED' })
+
+  const cashier = await as('CASHIER')
+  const { status, body: products } = await cashier.get('/products')
+  expect(status).toBe(200)
+  expect(products).toHaveLength(25)
+  expect(products).not.toContainEqual(expect.objectContaining({ sku: 'BAK-001' }))
+
+  const lookup = await cashier.get('/products?code=DAI-001')
+  for (const product of [...products, ...lookup.body]) {
+    expect(product).toHaveProperty('sellingPrice')
+    expect(product).not.toHaveProperty('costPrice')
+  }
+})
+
 test('a clerk registers a product, which starts with stock 0', async () => {
   const response = await (await as('INVENTORY')).post('/products').send(await newProduct())
   expect(response.status).toBe(201)

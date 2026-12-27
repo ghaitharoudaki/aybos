@@ -55,8 +55,8 @@ M = manager, C = cashier, I = inventory, P = purchasing. **New** marks endpoints
 | `PATCH /users/{id}` **new** | M | any of `fullName`, `role`, `status`, `password` | `User` |
 | `GET /categories` **new** | M I P | | `Category[]` |
 | `POST /categories`, `PUT /categories/{id}` **new** | M | `name` | `Category` |
-| `GET /products` | M I P | | `Product[]`, with `currentStock` and `categoryName` |
-| `GET /products?code=` | all | exact barcode or SKU | `Product[]`, empty if unknown |
+| `GET /products` | all | | `Product[]`, with `currentStock` and `categoryName`. C gets only products on sale, without `costPrice` |
+| `GET /products?code=` | all | exact barcode or SKU | `Product[]`, empty if unknown. C gets no `costPrice` |
 | `POST /products` | M I | product fields, `managerOverride?` | `Product`, stock 0 |
 | `PUT /products/{id}` **new** | M I | any detail except the price, or `status` | `Product` |
 | `PUT /products/{id}/price` | M | `sellingPrice`, `managerOverride` | `Product` |

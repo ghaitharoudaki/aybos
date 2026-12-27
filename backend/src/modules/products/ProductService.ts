@@ -1,7 +1,7 @@
 // The catalogue and its prices (UC-03, UC-04).
 
 import { violatedConstraint, withTransaction, type Database } from '../../database/database.js'
-import { duplicate, forbidden, invalid, notFound } from '../../http/ApiError.js'
+import { duplicate, invalid, notFound } from '../../http/ApiError.js'
 import type { User } from '../auth/UserRepository.js'
 import { PriceAuditRepository } from './PriceAuditRepository.js'
 import {
@@ -19,10 +19,10 @@ export class ProductService {
     this.products = new ProductRepository(database)
   }
 
-  /** The till looks up one code. The full list also shows cost prices, so it is not for cashiers. */
+  /** The till looks up one code or lists what it can sell. Everyone else also sees archived products. */
   async find(user: User, code?: string): Promise<Product[]> {
     if (code) return this.products.findOnSaleByCode(code)
-    if (user.role === 'CASHIER') throw forbidden()
+    if (user.role === 'CASHIER') return this.products.findAllOnSale()
     return this.products.findAll()
   }
 

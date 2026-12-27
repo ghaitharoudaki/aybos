@@ -38,11 +38,9 @@ export function createProductController(productService: ProductService) {
 
   router.get('/products', async (request, response) => {
     const { code } = request.query
-    const products = await productService.find(
-      currentUser(response),
-      typeof code === 'string' ? code : undefined,
-    )
-    response.json(products.map(toPublicProduct))
+    const user = currentUser(response)
+    const products = await productService.find(user, typeof code === 'string' ? code : undefined)
+    response.json(products.map(user.role === 'CASHIER' ? toProductWithoutCost : toPublicProduct))
   })
 
   router.post('/products', allowOnly('MANAGER', 'INVENTORY'), async (request, response) => {
@@ -76,6 +74,12 @@ export function createProductController(productService: ProductService) {
   })
 
   return router
+}
+
+/** What the store pays its suppliers is not for the till. */
+function toProductWithoutCost(product: Product) {
+  const { costPrice: _hidden, ...rest } = toPublicProduct(product)
+  return rest
 }
 
 function toPublicProduct({ isActive, ...product }: Product) {

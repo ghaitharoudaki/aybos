@@ -3,6 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, errorText, type ApiError } from '@/api/client'
+import { useProducts } from '@/api/queries'
 import type { Receipt } from '@/api/types'
 import { config } from '@/config'
 import {
@@ -20,18 +21,23 @@ import { formatMoney } from '@/domain/money'
 import { Button } from '@/ui/Button'
 import { TextField } from '@/ui/fields'
 import { Notice } from '@/ui/Notice'
-import { PriceTag } from '@/ui/PriceTag'
+import { PageError, PageLoading } from '@/ui/PageStates'
 import { useToast } from '@/ui/toasts'
 import { useShortcuts } from '@/ui/useShortcuts'
 import { beepForError } from './beep'
 import { useCart } from './CartContext'
 import { CartTable } from './CartTable'
+import { categoriesOf, findProducts, isBarcodeText, isSku } from './findProducts'
 import { PaymentDialog } from './PaymentDialog'
+import { ProductList } from './ProductList'
 import { SaleCompleteDialog } from './SaleCompleteDialog'
 import { useBarcodeScanner } from './useBarcodeScanner'
 
 export function CheckoutPage() {
   const { cart, updateCart } = useCart()
+  const products = useProducts()
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('')
   const [lastScanned, setLastScanned] = useState<ScannedProduct | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -46,6 +52,8 @@ export function CheckoutPage() {
   const totals = cartTotals(cart)
   const isEmpty = cart.lines.length === 0
   const isDialogOpen = isPaying || receipt !== null
+  const productsOnSale = (products.data ?? []).filter((product) => product.status === 'ACTIVE')
+  const foundProducts = findProducts(productsOnSale, search, category)
 
   // Whenever no dialog is open, the cursor waits in the scan field.
   useEffect(() => {
@@ -61,7 +69,7 @@ export function CheckoutPage() {
     try {
       const product = await api.findProduct(code)
       if (!product) {
-        setProblem(`Unrecognized barcode: ${code}. Nothing was added.`)
+        setProblem(unknownCodeText(code))
         beepForError()
         return
       }
@@ -74,26 +82,48 @@ export function CheckoutPage() {
     }
   }
 
-  function addByCode(code: string) {
+  function clearSearch() {
     if (scanInput.current) scanInput.current.value = ''
+    setSearch('')
+  }
+
+  function addByCode(code: string) {
+    clearSearch()
     returnToScanning()
     lastLookup.current = lastLookup.current.then(() => lookUp(code))
+  }
+
+  /** Adds the product if the text can only mean one. Otherwise the cashier has to choose. */
+  function addByText(text: string) {
+    const matches = findProducts(productsOnSale, text, '')
+    if (isBarcodeText(text) || isSku(productsOnSale, text) || matches.length === 0) addByCode(text)
+    else if (matches.length === 1) addByCode(matches[0]!.sku)
+    else setProblem(`${matches.length} products match "${text}". Choose one from the list.`)
   }
 
   useBarcodeScanner((code) => {
     if (isPaying) return // the payment dialog handles this itself
     setReceipt(null)
-    addByCode(code)
+    addByText(code)
   })
 
-  function submitTypedCode(event: FormEvent) {
+  function submitSearch(event: FormEvent) {
     event.preventDefault()
-    const code = scanInput.current!.value.trim()
-    if (code) addByCode(code)
+    const text = scanInput.current!.value.trim()
+    if (text) addByText(text)
+  }
+
+  function searchWhileTyping(text: string) {
+    // The digits of a scan arrive within milliseconds. Drawing the list for each would slow it down.
+    if (isBarcodeText(text)) return
+    setSearch(text)
+    // A search looks through the whole store, not only the category chosen before.
+    setCategory('')
+    setProblem(null)
   }
 
   function openPayment() {
-    if (isEmpty) setProblem('Scan at least one product before taking a payment.')
+    if (isEmpty) setProblem('Add at least one product before taking a payment.')
     else setIsPaying(true)
   }
 
@@ -149,50 +179,64 @@ export function CheckoutPage() {
       <p role="status" className="sr-only">
         {lastScanned && `${lastScanned.name}, ${formatMoney(lastScanned.sellingPrice)}`}
       </p>
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
-        <section className="panel pb-4">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_26rem]">
+        <div className="panel min-w-0">
           <div className="space-y-3 p-4">
-            <form onSubmit={submitTypedCode}>
+            <form onSubmit={submitSearch}>
               <TextField
                 ref={scanInput}
-                label="Scan a barcode or type an SKU"
+                label="Scan a barcode or search for a product"
                 autoFocus
                 className="text-xl"
+                onChange={(event) => searchWhileTyping(event.target.value)}
               />
             </form>
             {problem && <Notice tone="error">{problem}</Notice>}
+            {products.isPending && <PageLoading />}
+            {products.isError && (
+              <PageError error={products.error} onReload={() => products.refetch()} />
+            )}
           </div>
-          {isEmpty ? (
-            <div className="px-4 py-14 text-center">
-              <p className="text-lg font-semibold">Ready for the next customer</p>
-              <p className="text-ink-soft">Scan the first product to start the sale.</p>
-            </div>
-          ) : (
-            <CartTable
-              cart={cart}
-              editingId={editingId}
-              onSelect={(productId) => {
-                updateCart((current) => selectLine(current, productId))
+          {products.data && (
+            <ProductList
+              products={foundProducts}
+              categories={categoriesOf(productsOnSale)}
+              chosenCategory={category}
+              onChooseCategory={(chosen) => {
+                setCategory(chosen)
+                clearSearch()
                 returnToScanning()
               }}
-              onQtyEntered={(productId, qty) => {
-                updateCart((current) => setQty(current, productId, qty))
-                returnToScanning()
-              }}
-              onEditCancelled={returnToScanning}
+              onAdd={(product) => addByCode(product.sku)}
             />
           )}
-        </section>
+        </div>
 
         <aside className="space-y-4 lg:sticky lg:top-6">
-          {lastScanned && (
-            <PriceTag
-              name={lastScanned.name}
-              price={lastScanned.sellingPrice}
-              barcode={lastScanned.barcode}
-              sku={lastScanned.sku}
-            />
-          )}
+          <section aria-label="Current sale" className="panel">
+            {isEmpty ? (
+              <div className="px-4 py-10 text-center">
+                <p className="text-lg font-semibold">Ready for the next customer</p>
+                <p className="text-ink-soft">Scan a product or choose it from the list.</p>
+              </div>
+            ) : (
+              <div className="lg:max-h-[calc(100dvh-28rem)] lg:overflow-y-auto">
+                <CartTable
+                  cart={cart}
+                  editingId={editingId}
+                  onSelect={(productId) => {
+                    updateCart((current) => selectLine(current, productId))
+                    returnToScanning()
+                  }}
+                  onQtyChanged={(productId, qty) => {
+                    updateCart((current) => setQty(selectLine(current, productId), productId, qty))
+                    returnToScanning()
+                  }}
+                  onEditCancelled={returnToScanning}
+                />
+              </div>
+            )}
+          </section>
           <div className="panel p-5">
             <dl className="space-y-1">
               <TotalRow label="Items">{totals.units}</TotalRow>
@@ -239,6 +283,12 @@ export function CheckoutPage() {
       {receipt && <SaleCompleteDialog receipt={receipt} onClose={() => setReceipt(null)} />}
     </>
   )
+}
+
+function unknownCodeText(code: string): string {
+  return isBarcodeText(code)
+    ? `Unrecognized barcode: ${code}. Nothing was added.`
+    : `No product is called "${code}". Nothing was added.`
 }
 
 function TotalRow({ label, children }: { label: string; children: React.ReactNode }) {
