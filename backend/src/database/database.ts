@@ -26,16 +26,23 @@ export async function withTransaction<Result>(
   steps: (transaction: Queryable) => Promise<Result>,
 ): Promise<Result> {
   const connection = await database.connect()
+  // Without a listener, a connection that breaks in the middle would stop the whole server.
+  let brokenBy: Error | undefined
+  const noteBreak = (error: Error) => (brokenBy = error)
+  connection.on('error', noteBreak)
   try {
     await connection.query('BEGIN')
     const result = await steps(connection)
     await connection.query('COMMIT')
     return result
   } catch (error) {
-    await connection.query('ROLLBACK')
+    // A broken connection cannot roll back. PostgreSQL has already done it.
+    if (!brokenBy) await connection.query('ROLLBACK')
     throw error
   } finally {
-    connection.release()
+    connection.off('error', noteBreak)
+    // Given an error, the pool throws the connection away instead of using it again.
+    connection.release(brokenBy)
   }
 }
 
