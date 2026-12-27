@@ -276,10 +276,7 @@ CHECK (ordered_qty > 0);
 
 ALTER TABLE po_items
 ADD CONSTRAINT chk_received_quantity
-CHECK (
-    received_qty >= 0
-    AND received_qty <= ordered_qty
-);
+CHECK (received_qty >= 0);
 
 ALTER TABLE stock_movement_log
 ADD CONSTRAINT chk_movement_delta
@@ -425,6 +422,8 @@ DECLARE
     v_product_id BIGINT;
     v_ordered_qty INTEGER;
     v_received_qty INTEGER;
+    v_order_status VARCHAR(20);
+    v_approver_role VARCHAR(20);
 BEGIN
 
     -- VALIDATE RECEIVED QUANTITY
@@ -471,10 +470,30 @@ BEGIN
             'Purchase order item does not belong to this GRN';
     END IF;
 
-    -- PREVENT RECEIVING MORE THAN ORDERED
-    IF v_received_qty + p_quantity > v_ordered_qty THEN
+    -- ONLY AN APPROVED ORDER CAN BE RECEIVED
+    SELECT status
+    INTO v_order_status
+    FROM purchase_orders
+    WHERE po_id = v_item_po_id;
+
+    IF v_order_status NOT IN ('ISSUED', 'PARTIALLY_RECEIVED') THEN
         RAISE EXCEPTION
-            'Received quantity exceeds ordered quantity';
+            'Purchase order % is %, so it cannot be received', v_item_po_id, v_order_status;
+    END IF;
+
+    -- UP TO 10% EXTRA IS FINE. MORE NEEDS A MANAGER'S SIGN-OFF ON THE GRN
+    -- (whole numbers: received / ordered > 1.10)
+    IF (v_received_qty + p_quantity) * 10 > v_ordered_qty * 11 THEN
+        SELECT users.role
+        INTO v_approver_role
+        FROM goods_received_notes
+        JOIN users ON users.user_id = goods_received_notes.approved_by
+        WHERE grn_id = p_grn_id;
+
+        IF v_approver_role IS DISTINCT FROM 'MANAGER' THEN
+            RAISE EXCEPTION
+                'Delivery is more than 10%% over the order. A manager must sign off';
+        END IF;
     END IF;
 
     -- UPDATE RECEIVED QUANTITY
@@ -493,7 +512,7 @@ BEGIN
     )
     VALUES (
         v_product_id,
-        'PURCHASE',
+        'PURCHASE_RECEIPT',
         p_quantity,
         p_grn_id,
         v_user_id,
@@ -502,6 +521,45 @@ BEGIN
 
 END;
 $$ LANGUAGE plpgsql;
+
+-- ============================================
+-- PHASE 2.1 - STEP 6
+-- APPEND-ONLY LEDGER
+-- ============================================
+
+-- The stock history must stay trustworthy: entries are added, never changed or removed.
+CREATE OR REPLACE FUNCTION refuse_ledger_change()
+RETURNS TRIGGER AS $$
+BEGIN
+    RAISE EXCEPTION 'stock_movement_log is append-only';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_ledger_append_only
+BEFORE UPDATE OR DELETE OR TRUNCATE ON stock_movement_log
+FOR EACH STATEMENT
+EXECUTE FUNCTION refuse_ledger_change();
+
+-- ============================================
+-- PHASE 2.1 - STEP 7
+-- ALLOWED VALUES
+-- ============================================
+
+ALTER TABLE users
+ADD CONSTRAINT chk_user_role
+CHECK (role IN ('MANAGER', 'CASHIER', 'INVENTORY', 'PURCHASING'));
+
+ALTER TABLE purchase_orders
+ADD CONSTRAINT chk_po_status
+CHECK (status IN ('DRAFT', 'PENDING', 'ISSUED', 'PARTIALLY_RECEIVED', 'COMPLETED', 'REJECTED'));
+
+ALTER TABLE stock_movement_log
+ADD CONSTRAINT chk_movement_type
+CHECK (movement_type IN ('SALE', 'PURCHASE_RECEIPT', 'DAMAGE', 'EXPIRY', 'ADJUSTMENT'));
+
+ALTER TABLE sales_receipts
+ADD CONSTRAINT chk_tender_type
+CHECK (tender_type IN ('CASH', 'CARD'));
 
 -- CHECK THE TRIGGERS
 
