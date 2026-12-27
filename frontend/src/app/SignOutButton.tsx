@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useCart } from '@/features/checkout/CartContext'
+import { Button } from '@/ui/Button'
 import { ConfirmDialog } from '@/ui/Dialog'
 import { clearSession } from './session'
 
@@ -15,13 +16,9 @@ export function SignOutButton() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => (cart.lines.length > 0 ? setIsAsking(true) : signOut())}
-        className="min-h-10 whitespace-nowrap rounded border border-white/60 px-3 font-semibold hover:bg-berry-deep"
-      >
+      <Button onClick={() => (cart.lines.length > 0 ? setIsAsking(true) : signOut())}>
         Sign out
-      </button>
+      </Button>
       {isAsking && (
         <ConfirmDialog
           title="Sign out and drop the open sale?"

@@ -13,8 +13,8 @@ interface PriceTagProps {
 export function PriceTag({ name, price, barcode, sku }: PriceTagProps) {
   const [whole, decimals] = formatMoney(price).split('.')
   return (
-    <div className="rounded-sm bg-tag px-4 pb-3 pt-2.5 text-ink shadow-[0_2px_0_theme(colors.tag.deep)]">
-      <p className="line-clamp-2 text-lg font-bold">{name}</p>
+    <div className="rounded-lg bg-tag px-4 pb-3 pt-2.5 text-ink">
+      <p className="line-clamp-2 text-lg font-semibold">{name}</p>
       <div className="mt-1 flex items-end justify-between gap-4">
         <div className="w-28 shrink-0">
           <Barcode code={barcode} className="h-9 w-full" />

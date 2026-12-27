@@ -8,7 +8,7 @@ import { Notice } from '@/ui/Notice'
 import { useForm } from '@/ui/useForm'
 import { DemoAccounts } from './DemoAccounts'
 
-/** UC-01. The form hangs from the shelf rail like a price tag. */
+/** UC-01. The top of the form is a shelf price tag, the sign AYBOS is recognised by. */
 export function LoginPage() {
   const form = useForm({
     initial: { username: '', password: '' },
@@ -21,9 +21,8 @@ export function LoginPage() {
 
   return (
     <main className="min-h-dvh">
-      <div className="h-[22vh] min-h-24 bg-berry" />
-      <div className="mx-auto -mt-12 w-full max-w-md px-4 pb-10">
-        <div className="rounded-t-sm bg-tag px-6 pb-4 pt-5">
+      <div className="mx-auto w-full max-w-md px-4 pb-10 pt-[14vh]">
+        <div className="rounded-t-lg bg-tag px-6 pb-4 pt-5">
           <div className="flex items-end justify-between gap-6">
             <h1 className="font-tag text-6xl font-extrabold leading-[0.8]">AYBOS</h1>
             <div className="relative w-32" aria-hidden>
@@ -37,7 +36,7 @@ export function LoginPage() {
         <form
           noValidate
           onSubmit={form.submit}
-          className="space-y-4 rounded-b-sm bg-sheet px-6 pb-6 pt-5 shadow-[0_2px_0_theme(colors.rail)]"
+          className="space-y-4 rounded-b-lg border border-t-0 border-rail bg-sheet px-6 pb-6 pt-5"
         >
           <p>Sign in to {config.storeName}.</p>
           {sessionExpired() && !form.formError && (

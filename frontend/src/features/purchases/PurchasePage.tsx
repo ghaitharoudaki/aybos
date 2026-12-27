@@ -48,7 +48,7 @@ function OrderDetails({ order }: { order: PurchaseOrder }) {
       />
       <div className="max-w-4xl space-y-6">
         <OrderHistory order={order} />
-        <div className="rounded-md bg-sheet">
+        <div className="panel">
           <OrderItemsTable order={order} showsReceived={wasDelivered} />
         </div>
         {order.goodsReceivedNotes.map((note) => (
@@ -126,8 +126,8 @@ function OrderActions({ order }: { order: PurchaseOrder }) {
 
 function DeliveryNote({ note }: { note: GoodsReceivedNote }) {
   return (
-    <section className="rounded-md bg-sheet p-4">
-      <h2 className="text-lg font-bold">Goods received note {note.id}</h2>
+    <section className="panel p-4">
+      <h2 className="text-lg font-semibold">Goods received note {note.id}</h2>
       <p className="mb-2 text-sm text-ink-soft">
         Received by {note.receivedBy} on {formatDateTime(note.createdAt)}
       </p>

@@ -1,4 +1,4 @@
-import '@fontsource-variable/sofia-sans'
+import '@fontsource-variable/geist'
 import '@fontsource/sofia-sans-extra-condensed/600.css'
 import '@fontsource/sofia-sans-extra-condensed/800.css'
 import '@fontsource-variable/readex-pro'

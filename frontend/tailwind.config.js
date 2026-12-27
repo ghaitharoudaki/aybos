@@ -4,33 +4,27 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Chilled-aisle greys: the page is the floor, sheets sit on it.
-        floor: '#e9edf0',
+        // Warm paper greys: the page is the floor, panels lie on it, the menu stands beside it.
+        floor: '#f6f4ee',
+        side: '#eeebe3',
         sheet: '#ffffff',
-        ink: { DEFAULT: '#1b2230', soft: '#4a5568' },
-        rail: '#c3cbd4',
-        // Blueberry: actions and navigation.
-        berry: { DEFAULT: '#2f3e9e', deep: '#232f7a', wash: '#e6e9f8' },
+        ink: { DEFAULT: '#1b1a17', soft: '#5b584f' },
+        rail: '#dcd8cc',
+        // Blue: buttons, links and the current place in the menu.
+        berry: { DEFAULT: '#23399b', deep: '#1a2b78', wash: '#e8ecf9' },
         // Shelf-tag yellow: kept for the price tag alone.
         tag: { DEFAULT: '#ffd21f', deep: '#e3b500' },
         // Chart colours, checked for colour-blind readers. Each one always means the same thing.
-        chart: { cash: '#4a5bc4', card: '#0f9b8e' },
+        chart: { cash: '#4a5bc4', card: '#0f9b8e', quiet: '#a9a492' },
         // Reserved for state. Never decorative.
-        ok: { DEFAULT: '#1a7044', wash: '#dff3e8' },
-        low: { DEFAULT: '#8f4700', wash: '#ffe9cf', solid: '#b85c00' },
-        out: { DEFAULT: '#a81e14', wash: '#fde4e1' },
+        ok: { DEFAULT: '#1a6b43', wash: '#e4f3ea' },
+        low: { DEFAULT: '#85500a', wash: '#fbf0d9', solid: '#c98a1b' },
+        critical: { DEFAULT: '#a63f0c', wash: '#fdeadd', solid: '#d4602a' },
+        out: { DEFAULT: '#a81e14', wash: '#fce5e2' },
       },
       fontFamily: {
-        sans: ['"Sofia Sans Variable"', '"Readex Pro Variable"', 'system-ui', 'sans-serif'],
-        tag: ['"Sofia Sans Extra Condensed"', '"Sofia Sans Variable"', 'sans-serif'],
-      },
-      fontSize: {
-        // Sofia Sans sets small, so the scale starts one step up.
-        sm: ['0.9375rem', '1.375rem'],
-        base: ['1.0625rem', '1.5rem'],
-        lg: ['1.25rem', '1.625rem'],
-        xl: ['1.5625rem', '1.875rem'],
-        '2xl': ['1.9375rem', '2.25rem'],
+        sans: ['"Geist Variable"', '"Readex Pro Variable"', 'system-ui', 'sans-serif'],
+        tag: ['"Sofia Sans Extra Condensed"', '"Geist Variable"', 'sans-serif'],
       },
     },
   },

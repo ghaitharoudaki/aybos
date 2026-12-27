@@ -255,3 +255,15 @@ test('sending the same sale twice returns the first receipt and sells once', asy
   expect(second.receiptId).toBe(first.receiptId)
   expect((await productBySku('DAI-001')).currentStock).toBe(milk.currentStock - 1)
 })
+
+test('a low-stock alert says how many units are sold a day, averaged over four weeks', async () => {
+  await signInAs('PURCHASING')
+  const alert = (await api.lowStock()).find((candidate) => candidate.sku === 'BAK-002')!
+  await signInAs('MANAGER')
+  const movements = await api.movements(alert.productId)
+  const unitsSold = movements
+    .filter((movement) => movement.type === 'SALE')
+    .reduce((total, movement) => total - movement.quantityDelta, 0)
+  expect(alert.soldPerDay).toBeCloseTo(unitsSold / 28, 1)
+  expect(alert.soldPerDay).toBeGreaterThan(0)
+})

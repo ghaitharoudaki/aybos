@@ -19,10 +19,11 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^6.0.1",
     "@fontsource-variable/readex-pro": "^6.0.1",
-    "@fontsource-variable/sofia-sans": "^6.0.0",
     "@fontsource/sofia-sans-extra-condensed": "^6.0.0",
     "@tanstack/react-query": "^5.108.11",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"

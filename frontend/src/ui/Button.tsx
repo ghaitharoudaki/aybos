@@ -17,12 +17,12 @@ const LOOKS: Record<Look, string> = {
   primary: 'bg-berry text-white hover:bg-berry-deep',
   secondary: 'border border-rail bg-sheet text-ink hover:border-ink-soft',
   danger: 'bg-out text-white hover:brightness-90',
-  quiet: 'text-berry underline-offset-4 hover:underline',
+  quiet: 'text-berry underline decoration-berry/40 underline-offset-4 hover:decoration-berry',
 }
 
 export function buttonClasses(look: Look = 'secondary') {
   const spacing = look === 'quiet' ? '' : 'px-4'
-  return `inline-flex min-h-10 items-center justify-center gap-2 rounded ${spacing} font-semibold ${LOOKS[look]}`
+  return `inline-flex min-h-10 items-center justify-center whitespace-nowrap gap-2 rounded-md ${spacing} font-medium ${LOOKS[look]}`
 }
 
 export function Button(props: ButtonProps) {

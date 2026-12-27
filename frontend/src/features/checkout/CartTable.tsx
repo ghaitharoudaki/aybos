@@ -15,7 +15,7 @@ export function CartTable(props: CartTableProps) {
   const { cart, editingId, onSelect, onQtyEntered, onEditCancelled } = props
   return (
     <table className="w-full">
-      <thead className="border-b-2 border-ink text-start text-sm">
+      <thead className="border-b border-rail text-sm text-ink-soft">
         <tr>
           <th className="px-4 py-2 text-start">Product</th>
           <th className="px-2 py-2 text-end max-sm:hidden">Price</th>

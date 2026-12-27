@@ -27,7 +27,7 @@ export function SaleCompleteDialog(props: { receipt: Receipt; onClose: () => voi
       {receipt.tenderType === 'CASH' ? (
         <p className="mb-5">
           <span className="block text-lg">Give change</span>
-          <span data-testid="change-due" className="text-6xl font-extrabold leading-none">
+          <span data-testid="change-due" className="text-6xl font-semibold leading-none">
             {formatMoney(receipt.changeDue)}{' '}
             <span className="text-xl font-semibold">{config.currency}</span>
           </span>

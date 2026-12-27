@@ -8,7 +8,7 @@ export function ReceiptPaper({ receipt }: { receipt: Receipt }) {
   const isCash = receipt.tenderType === 'CASH'
   return (
     <div className="receipt-paper bg-white text-sm text-black">
-      <p className="text-center text-base font-bold">{config.storeName}</p>
+      <p className="text-center text-base font-semibold">{config.storeName}</p>
       <p className="text-center">{formatDateTime(receipt.createdAt)}</p>
       <p className="mb-2 text-center">
         Receipt {receipt.receiptId}, {receipt.cashierName}
@@ -42,7 +42,7 @@ export function ReceiptPaper({ receipt }: { receipt: Receipt }) {
 
 function Row({ label, amount, isBold }: { label: string; amount: number; isBold?: boolean }) {
   return (
-    <div className={`flex justify-between ${isBold ? 'text-base font-bold' : ''}`}>
+    <div className={`flex justify-between ${isBold ? 'text-base font-semibold' : ''}`}>
       <dt>{label}</dt>
       <dd>{formatMoney(amount)}</dd>
     </div>
