@@ -63,9 +63,8 @@ Tables: `users`, `products`, `categories`, `inventory`, `stock_movement_log`, `s
 The report's Chapters 1–4 are deliberately stack-neutral. Chapters 5–6 still describe Node.js 20 + Express + PostgreSQL
 + Prisma + Docker + Jest and have to be updated to what is written here.
 
-**Backend (built 27 Dec 2026, Fahed still has to confirm it):** Node.js 22, TypeScript, Express 5, PostgreSQL through the
-`pg` driver with parameterized SQL, zod for input, Vitest and Supertest against a real database. No Prisma: the schema is
-hand-written SQL with triggers, and its timestamps are local time, which Prisma would read as UTC. See `backend/README.md`.
+**Backend:** the PostgreSQL schema is there, as hand-written SQL with triggers. Its timestamps are local time. The API is
+still missing on `main`. The branch `feature/typescript-backend` has a working one for testing. See `backend/README.md`.
 
 **Frontend (decided, 27 Dec 2026):** single-page app with React 19, plain JavaScript, Vite and Tailwind CSS v3, tested
 with Vitest and Testing Library. All data comes from the API. See `frontend/README.md`,

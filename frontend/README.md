@@ -6,7 +6,9 @@ Owner: Ghaith Samer Aroudaki ([@ghaitharoudaki](https://github.com/ghaitharoudak
 
 ## Start it
 
-You need Node.js 22.12 or newer, and the backend has to run first: see [`backend/README.md`](../backend/README.md).
+You need Node.js 22.12 or newer. The app gets all its data from the API, which is still missing on `main`: the login
+page opens, but nobody can sign in. To test the whole app, use the branch `feature/typescript-backend`. The automatic
+tests work without an API.
 
 ```bash
 cd frontend

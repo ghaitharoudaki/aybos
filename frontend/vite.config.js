@@ -8,8 +8,7 @@ const backend = {
   configure: (proxy) => {
     proxy.on('error', (_error, _request, response) => {
       if (!('writeHead' in response)) return
-      const message =
-        'The backend is not running. Start it with "npm run dev" in the backend folder.'
+      const message = 'The API is not running. The frontend expects it on http://localhost:3000.'
       response.writeHead(503, { 'Content-Type': 'application/json' })
       response.end(JSON.stringify({ code: 'OFFLINE', message }))
     })

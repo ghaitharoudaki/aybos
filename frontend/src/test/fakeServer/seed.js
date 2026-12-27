@@ -1,4 +1,4 @@
-// The store that the tests work with: the same one as in backend/database/seed.sql.
+// The store that the tests work with.
 // Names, people and companies are invented.
 
 import { checkDigit } from '@/domain/barcode'

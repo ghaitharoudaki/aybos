@@ -1,9 +1,10 @@
 # API contract
 
-What the frontend sends and what the API answers. The same rules exist as runnable tests in `backend/tests`.
+What the frontend sends and what the API has to answer.
 What each object contains is listed under [Data](#data).
 
-**Status:** implemented on both sides.
+**Status:** the frontend is built to this contract. The API is still missing on `main`.
+The branch `feature/typescript-backend` has one that follows it.
 
 ## General
 

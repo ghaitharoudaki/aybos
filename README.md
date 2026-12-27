@@ -26,7 +26,7 @@ Out of scope for this stage: ML demand forecasting, computer-vision checkout, mu
 ```
 aybos/
 ├── frontend/   # Web client: POS terminal, inventory console, manager dashboard
-├── backend/    # REST API, business services, database migrations
+├── backend/    # Database schema. The API follows
 ├── docs/       # Report material, diagrams, API notes
 └── .github/    # Pull request template and repository settings
 ```
@@ -55,7 +55,8 @@ The project follows Agile Scrum with Extreme Programming practices and the **Git
 
 ## Getting started
 
-1. Set up the database and start the API: [`backend/README.md`](backend/README.md)
+1. Create the database: [`backend/README.md`](backend/README.md). The API is still missing here. To test the
+   whole app, use the branch `feature/typescript-backend`.
 2. Start the web client: [`frontend/README.md`](frontend/README.md)
 
 The two meet in [`docs/api-contract.md`](docs/api-contract.md).
