@@ -2,7 +2,6 @@
 // or an ApiError whose message can be shown to the user as it is.
 
 import { clearSession, getSession } from '@/app/session'
-import { config } from '@/config'
 import type {
   ApiErrorBody,
   Category,
@@ -44,7 +43,7 @@ async function request<T>(
   query: Query = {},
   extraHeaders: Record<string, string> = {},
 ): Promise<T> {
-  const url = new URL(config.apiBase + path, window.location.origin)
+  const url = new URL('/api/v1' + path, window.location.origin)
   for (const [key, value] of Object.entries(query)) if (value) url.searchParams.set(key, value)
 
   const token = getSession()?.token

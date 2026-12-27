@@ -8,7 +8,8 @@ import type { PurchaseItem, PurchaseOrder } from '@/api/types'
 import { useUser } from '@/app/session'
 import { parseUnits } from '@/domain/money'
 import { can } from '@/domain/permissions'
-import { canReceive, overDelivered } from '@/domain/purchasing'
+import { overDelivered } from '@/domain/purchasing'
+import { isOnTheWay } from '@/domain/restock'
 import { Button } from '@/ui/Button'
 import { TextField } from '@/ui/fields'
 import { Notice } from '@/ui/Notice'
@@ -33,7 +34,7 @@ export function ReceivePage() {
         title="Record delivery"
         detail={`${order.id} from ${order.supplierName}`}
       />
-      {canReceive(order.status) ? (
+      {isOnTheWay(order) ? (
         <DeliveryForm order={order} />
       ) : (
         <Notice tone="info">This order is not waiting for a delivery.</Notice>

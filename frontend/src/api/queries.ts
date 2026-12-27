@@ -13,19 +13,17 @@ export const useMovements = (productId: string) =>
 
 export const useSuppliers = () => useQuery({ queryKey: ['suppliers'], queryFn: api.suppliers })
 
-export const usePurchases = (isWanted = true) =>
-  useQuery({ queryKey: ['purchases'], queryFn: api.purchases, enabled: isWanted })
+export const usePurchases = () => useQuery({ queryKey: ['purchases'], queryFn: api.purchases })
 
 export const usePurchase = (purchaseId: string) =>
   useQuery({ queryKey: ['purchases', purchaseId], queryFn: () => api.purchase(purchaseId) })
 
 export const useLowStock = () => useQuery({ queryKey: ['low-stock'], queryFn: api.lowStock })
 
-export const useDailyReport = (date: string, isWanted = true) =>
+export const useDailyReport = (date: string) =>
   useQuery({
     queryKey: ['daily-report', date],
     queryFn: () => api.dailyReport(date),
-    enabled: isWanted,
   })
 
 export const useUsers = () => useQuery({ queryKey: ['users'], queryFn: api.users })

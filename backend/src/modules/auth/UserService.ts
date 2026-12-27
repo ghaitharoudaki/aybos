@@ -10,8 +10,8 @@ import { ApiError, duplicate, notFound } from '../../http/ApiError.js'
 import { hashPassword } from './passwords.js'
 import { UserRepository, type User, type UserChanges } from './UserRepository.js'
 
-export type NewUser = Pick<User, 'username' | 'fullName' | 'role'> & { password: string }
-export type UserEdit = Omit<UserChanges, 'passwordHash'> & { password?: string }
+type NewUser = Pick<User, 'username' | 'fullName' | 'role'> & { password: string }
+type UserEdit = Omit<UserChanges, 'passwordHash'> & { password?: string }
 
 export class UserService {
   constructor(private readonly database: Database) {}

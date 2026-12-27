@@ -8,7 +8,7 @@ import { InventoryRepository } from '../inventory/InventoryRepository.js'
 import { PurchaseOrderRepository, type OrderItem } from './PurchaseOrderRepository.js'
 import { checkMove, statusAfterReceiving } from './PurchaseOrderStateMachine.js'
 
-export interface DeliveredItem {
+interface DeliveredItem {
   productId: number
   receivedQty: number
 }

@@ -13,7 +13,7 @@ export default {
         // Blue: buttons, links and the current place in the menu.
         berry: { DEFAULT: '#23399b', deep: '#1a2b78', wash: '#e8ecf9' },
         // Shelf-tag yellow: kept for the price tag alone.
-        tag: { DEFAULT: '#ffd21f', deep: '#e3b500' },
+        tag: '#ffd21f',
         // Chart colours, checked for colour-blind readers. Each one always means the same thing.
         chart: { cash: '#4a5bc4', card: '#0f9b8e', quiet: '#a9a492' },
         // Reserved for state. Never decorative.

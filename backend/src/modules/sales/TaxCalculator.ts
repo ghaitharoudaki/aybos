@@ -2,7 +2,7 @@
 // sale, and the totals are the sums of the lines. The till does exactly the same, so the cashier
 // asks for the amount that is charged here.
 
-export interface TaxableLine {
+interface TaxableLine {
   unitPrice: number
   qty: number
   /** In percent, for example 5 for 5%. */

@@ -14,12 +14,12 @@ import { ProductRepository, type Product } from '../products/ProductRepository.j
 import { SalesRepository, type Receipt, type TenderType } from './SalesRepository.js'
 import { addMoney, calculateLine, calculateTotals } from './TaxCalculator.js'
 
-export interface CartItem {
+interface CartItem {
   productId: number
   qty: number
 }
 
-export interface Sale {
+interface Sale {
   items: CartItem[]
   tenderType: TenderType
   /** Cash that the customer handed over. Not used for a card payment. */

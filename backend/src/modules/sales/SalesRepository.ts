@@ -24,7 +24,7 @@ export interface Receipt {
   changeDue: number
 }
 
-export type NewReceipt = Omit<Receipt, 'id' | 'createdAt' | 'cashierName' | 'items'> & {
+type NewReceipt = Omit<Receipt, 'id' | 'createdAt' | 'cashierName' | 'items'> & {
   cashierId: number
   saleKey: string | null
 }

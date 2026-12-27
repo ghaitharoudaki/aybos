@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-export interface FigureInfo {
+interface FigureInfo {
   label: string
   value: ReactNode
   /** What the number means for the reader, in a few words. */

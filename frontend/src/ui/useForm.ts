@@ -7,7 +7,7 @@ import { useState, type FormEvent } from 'react'
 import { ApiError, errorText } from '@/api/client'
 
 type Values = Record<string, string>
-export type Errors<V extends Values> = Partial<Record<keyof V, string>>
+type Errors<V extends Values> = Partial<Record<keyof V, string>>
 
 interface FormOptions<V extends Values> {
   initial: V
@@ -77,7 +77,7 @@ export function useForm<V extends Values>({ initial, validate, onSubmit }: FormO
     }
   }
 
-  return { values, setValues, field, setValue, submit, isSubmitting, isDirty, formError }
+  return { values, setValues, field, submit, isSubmitting, isDirty, formError }
 }
 
 function focusField(form: HTMLFormElement, name: string) {

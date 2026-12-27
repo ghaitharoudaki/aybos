@@ -6,7 +6,7 @@ import { createDatabase, type Database } from '../src/database/database.js'
 import { JwtProvider } from '../src/modules/auth/JwtProvider.js'
 import { onServer, TEMPLATE, urlOf } from './testDatabase.js'
 
-export type Role = 'MANAGER' | 'CASHIER' | 'INVENTORY' | 'PURCHASING'
+type Role = 'MANAGER' | 'CASHIER' | 'INVENTORY' | 'PURCHASING'
 
 const JWT_SECRET = 'only-for-tests-only-for-tests-only-for-tests'
 const databaseName = `aybos_test_${process.env.VITEST_POOL_ID ?? 1}`
@@ -60,7 +60,7 @@ export function withToken(token?: string) {
   }
 }
 
-export interface ProductRow {
+interface ProductRow {
   id: string
   name: string
   barcode: string

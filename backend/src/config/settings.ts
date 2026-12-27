@@ -10,7 +10,7 @@ const settingsSchema = z.object({
   STORE_TIME_ZONE: z.string().default('Asia/Damascus'),
 })
 
-export type Settings = z.infer<typeof settingsSchema>
+type Settings = z.infer<typeof settingsSchema>
 
 export function readSettings(): Settings {
   const result = settingsSchema.safeParse(process.env)
