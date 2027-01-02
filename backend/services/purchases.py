@@ -179,9 +179,11 @@ def receive(order_id, data, user):
         too_much = False
         everything_arrived = True
         for item in items:
-            received = item["received_qty"] + delivered.get(item["product_id"], 0)
+            units = delivered.get(item["product_id"], 0)
+            received = item["received_qty"] + units
             # More than 10% above the order. Written with whole numbers to avoid rounding errors.
-            if received * 10 > item["ordered_qty"] * 11:
+            # Extra units from an earlier delivery already have their sign-off.
+            if units > 0 and received * 10 > item["ordered_qty"] * 11:
                 too_much = True
             if received < item["ordered_qty"]:
                 everything_arrived = False

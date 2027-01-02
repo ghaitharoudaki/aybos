@@ -107,6 +107,7 @@ Idempotency-Key: 5f0c...
 ### Receiving
 
 - `receivedQty` is what arrived in this delivery. The 10% limit applies to all deliveries of the order together.
+  Only the products in this delivery are checked, so extra units that a manager already signed off do not count again.
 - `managerSignOff` counts only if the token belongs to a manager.
 
 ### Low-stock alerts

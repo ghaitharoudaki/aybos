@@ -81,6 +81,17 @@ def test_the_same_sale_sent_again_is_sold_once():
     assert product("DAI-001")["currentStock"] == 63
 
 
+def test_sales_with_an_empty_key_are_different_sales():
+    empty_key = {"Idempotency-Key": ""}
+    sale = {"items": [line("DAI-001")], "tenderType": "CARD", "tenderAmount": 0}
+    receipts = [
+        signed_in("cashier").post("/sales/checkout", sale, **empty_key).json["receiptId"]
+        for _ in range(2)
+    ]
+    assert receipts[0] != receipts[1]
+    assert product("DAI-001")["currentStock"] == 62
+
+
 def test_the_same_sale_sent_four_times_at_once_is_sold_once():
     milk = [line("DAI-001")]
     answers = at_the_same_time([lambda: checkout(milk, key="sale-2")] * 4)

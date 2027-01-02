@@ -127,6 +127,19 @@ def test_more_than_ten_percent_extra_needs_a_manager(manager, clerk):
     assert product("DAI-001")["currentStock"] == 64 + 111
 
 
+def test_extra_units_are_signed_off_only_once(manager, clerk):
+    milk, bread = product("DAI-001")["id"], product("BAK-001")["id"]
+    items = [{"productId": milk, "qty": 10, "unitCost": 5}]
+    items.append({"productId": bread, "qty": 10, "unitCost": 5})
+    path = f"/purchases/{new_order(items=items).json['id']}"
+    manager.post(f"{path}/approve")
+
+    extra_milk = {"items": [{"productId": milk, "receivedQty": 12}], "managerSignOff": True}
+    assert manager.put(f"{path}/receive", extra_milk).json["status"] == "PARTIALLY_RECEIVED"
+    the_bread = {"items": [{"productId": bread, "receivedQty": 10}]}
+    assert clerk.put(f"{path}/receive", the_bread).json["status"] == "COMPLETED"
+
+
 def test_exactly_ten_percent_extra_is_fine(clerk):
     assert receive(clerk, approved_order(), 110).json["status"] == "COMPLETED"
 

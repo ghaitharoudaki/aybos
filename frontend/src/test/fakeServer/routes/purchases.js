@@ -105,7 +105,10 @@ export const purchaseRoutes = [
       const delivered = body.items.find((line) => line.productId === item.productId)
       return { ...item, receivedQty: item.receivedQty + (delivered?.receivedQty ?? 0) }
     })
-    const isOver = itemsAfter.some((item) => overDelivered(item.qty, item.receivedQty))
+    const isOver = itemsAfter.some((item, index) => {
+      const arrivedNow = item.receivedQty > order.items[index].receivedQty
+      return arrivedNow && overDelivered(item.qty, item.receivedQty)
+    })
     const hasSignOff = user.role === 'MANAGER' && body.managerSignOff
     if (isOver && !hasSignOff) {
       throw new Refusal(
