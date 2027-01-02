@@ -1,11 +1,10 @@
 # AYBOS — Core Supermarket Management System (MVP)
 
-AYBOS (AI Business Operating System) is a supermarket management platform built as an academic project at the
-Syrian Private University, Faculty of Artificial Intelligence Engineering, Department of Software Engineering and
-Intelligent Information Systems (2025–2026).
+AYBOS (AI Business Operating System) is a program for running a supermarket: the checkout, the stock, the suppliers and the
+daily report. We built it as a university project at the Syrian Private University, Faculty of Artificial Intelligence
+Engineering, Department of Software Engineering and Intelligent Information Systems (2025–2026).
 
-This first stage delivers the **core transactional system**: a clean, auditable data foundation for later stages in
-demand forecasting and intelligent automation.
+This is the first stage. Later stages are meant to add things like predicting what will sell.
 
 ## Modules
 
@@ -25,8 +24,8 @@ Out of scope for this stage: ML demand forecasting, computer-vision checkout, mu
 
 ```
 aybos/
-├── frontend/   # Web client: POS terminal, inventory console, manager dashboard
-├── backend/    # Database schema. The API follows
+├── frontend/   # The website, in JavaScript with React
+├── backend/    # The API in Python with Flask, and the database
 ├── docs/       # Report material, diagrams, API notes
 └── .github/    # Pull request template and repository settings
 ```
@@ -55,8 +54,7 @@ The project follows Agile Scrum with Extreme Programming practices and the **Git
 
 ## Getting started
 
-1. Create the database: [`backend/README.md`](backend/README.md). The API is still missing here. To test the
-   whole app, use the branch `feature/typescript-backend`.
-2. Start the web client: [`frontend/README.md`](frontend/README.md)
+1. Create the database and start the API: [`backend/README.md`](backend/README.md)
+2. Start the website: [`frontend/README.md`](frontend/README.md)
 
 The two meet in [`docs/api-contract.md`](docs/api-contract.md).

@@ -8,7 +8,7 @@ import { ROLE_LABEL } from '@/domain/permissions'
 import { Button } from '@/ui/Button'
 import { Notice } from '@/ui/Notice'
 
-/** The accounts that a demo database has to contain. */
+/** The accounts that setup_database.py in the backend creates. */
 const DEMO_USERNAMES = {
   MANAGER: 'manager',
   CASHIER: 'cashier',
