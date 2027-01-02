@@ -4,11 +4,12 @@ import { defineConfig } from 'vitest/config'
 
 /** While developing, everything under /api goes on to the backend. */
 const backend = {
-  target: 'http://localhost:3000',
+  // Not "localhost": on Windows that first tries an address where nothing answers, which takes time.
+  target: 'http://127.0.0.1:3000',
   configure: (proxy) => {
     proxy.on('error', (_error, _request, response) => {
       if (!('writeHead' in response)) return
-      const message = 'The API is not running. The frontend expects it on http://localhost:3000.'
+      const message = 'The API is not running. Start it with "python app.py" in the backend folder.'
       response.writeHead(503, { 'Content-Type': 'application/json' })
       response.end(JSON.stringify({ code: 'OFFLINE', message }))
     })

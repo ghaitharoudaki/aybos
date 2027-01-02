@@ -3,8 +3,7 @@
 What the frontend sends and what the API has to answer.
 What each object contains is listed under [Data](#data).
 
-**Status:** the frontend is built to this contract. The API is still missing on `main`.
-The branch `feature/typescript-backend` has one that follows it.
+**Status:** both sides follow it. The tests in `backend/tests` check the API.
 
 ## General
 
@@ -108,6 +107,7 @@ Idempotency-Key: 5f0c...
 ### Receiving
 
 - `receivedQty` is what arrived in this delivery. The 10% limit applies to all deliveries of the order together.
+  Only the products in this delivery are checked, so extra units that a manager already signed off do not count again.
 - `managerSignOff` counts only if the token belongs to a manager.
 
 ### Low-stock alerts

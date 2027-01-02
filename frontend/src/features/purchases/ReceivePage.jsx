@@ -79,8 +79,9 @@ function DeliveryForm({ order }) {
   })
 
   const unitsOf = (item) => parseUnits(form.values[item.productId]) ?? 0
-  const overDeliveredItems = order.items.filter((item) =>
-    overDelivered(item.qty, item.receivedQty + unitsOf(item)),
+  // Extra units from an earlier delivery already have their sign-off.
+  const overDeliveredItems = order.items.filter(
+    (item) => unitsOf(item) > 0 && overDelivered(item.qty, item.receivedQty + unitsOf(item)),
   )
   const hasExtraUnits = overDeliveredItems.length > 0
 

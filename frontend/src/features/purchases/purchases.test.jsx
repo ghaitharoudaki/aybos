@@ -101,6 +101,16 @@ test('a manager can sign off the extra units', async () => {
   expect(await screen.findByText('Completed')).toBeInTheDocument()
 })
 
+test('extra units that were signed off before do not stop the next delivery', async () => {
+  const spaghetti = order('PO-1005').items.find((item) => item.productName === 'Spaghetti 500 g')
+  spaghetti.receivedQty = spaghetti.qty * 2
+  const user = await renderApp('/purchases/PO-1005/receive', 'INVENTORY')
+  await user.type(await screen.findByLabelText('Spaghetti 500 g, units received'), '0')
+  await user.type(screen.getByLabelText('Tomato paste 430 g, units received'), '1')
+  await user.click(screen.getByRole('button', { name: 'Record delivery' }))
+  expect(await screen.findByText('Partly received')).toBeInTheDocument()
+})
+
 test('a low-stock product can be carried straight into a new order', async () => {
   await renderApp('/purchases/new?product=product-7', 'PURCHASING')
   await waitFor(() => expect(screen.getByLabelText('Product 1')).toHaveDisplayValue(/Labneh/))

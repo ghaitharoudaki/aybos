@@ -63,8 +63,10 @@ Tables: `users`, `products`, `categories`, `inventory`, `stock_movement_log`, `s
 The report's Chapters 1–4 are deliberately stack-neutral. Chapters 5–6 still describe Node.js 20 + Express + PostgreSQL
 + Prisma + Docker + Jest and have to be updated to what is written here.
 
-**Backend:** the PostgreSQL schema is there, as hand-written SQL with triggers. Its timestamps are local time. The API is
-still missing on `main`. The branch `feature/typescript-backend` has a working one for testing. See `backend/README.md`.
+**Backend (2 Jan 2027):** Python with Flask, and PostgreSQL through psycopg with plain SQL. Tested with pytest against a real
+database. It is kept simple on purpose: `routes/` for the addresses, `services/` for the rules and the SQL. The report's
+repositories are part of the services. The schema is hand-written SQL with triggers, and its timestamps are local time.
+See `backend/README.md`.
 
 **Frontend (decided, 27 Dec 2026):** single-page app with React 19, plain JavaScript, Vite and Tailwind CSS v3, tested
 with Vitest and Testing Library. All data comes from the API. See `frontend/README.md`,
